@@ -41,7 +41,7 @@ export interface ListOrganisationsParams {
   limit?: number;
   skip?: number;
   filter?: Filter<Organisation>;
-  sort?: FindOptions<Organisation>['sort'];
+  sort?: FindOptions['sort'];
   /**
    * Include soft-deleted organisations in the result. Default false.
    * Used by admin restore flows and forensic queries.

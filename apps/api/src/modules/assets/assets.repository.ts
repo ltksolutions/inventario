@@ -56,7 +56,7 @@ export interface ListAssetsParams {
   limit?: number;
   skip?: number;
   filter?: Filter<Asset>;
-  sort?: FindOptions<Asset>['sort'];
+  sort?: FindOptions['sort'];
 }
 
 export interface ListAssetsResult {
