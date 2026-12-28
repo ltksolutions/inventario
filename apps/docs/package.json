@@ -15,7 +15,7 @@
     "clean": "rm -rf .next .turbo public/_pagefind *.tsbuildinfo"
   },
   "dependencies": {
-    "next": "~15.5.29",
+    "next": "~15.5.31",
     "nextra": "4.6.0",
     "nextra-theme-docs": "4.6.0",
     "react": "^19.2.8",

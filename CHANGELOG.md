@@ -11,6 +11,12 @@ Formát vychádza zo štandardu [Keep a Changelog](https://keepachangelog.com/en
 
 ## [Unreleased]
 
+### Security
+
+- **Next.js 15.5.29 → 15.5.31 (2026-12-28)** — bezpečnostná aktualizácia pre
+  `apps/web` a `apps/docs`. Bez zmeny správania.
+  Session log: `docs/sessions/2026-12-28-next-15-5-31.md`.
+
 ### Fixed
 
 - **Vyhľadávanie v majetku hľadalo len na aktuálnej stránke (2026-09-25)** —
