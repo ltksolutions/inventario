@@ -88,7 +88,7 @@ const puppeteer = require('puppeteer');
 Po deploy na produkciu otestuj OG image:
 
 - LinkedIn Post Inspector: https://www.linkedin.com/post-inspector/
-- Twitter Card Validator: https://cards-dev.twitter.com/validator
+- X (Twitter): náhľad karty skontroluj v rozpísanom príspevku
 - Facebook Sharing Debugger: https://developers.facebook.com/tools/debug/
 - OpenGraph.xyz: https://www.opengraph.xyz/
 

@@ -288,5 +288,5 @@ Fastify kód je platform-agnostic. Ak v budúcnosti narazne na Vercel limity (ty
 - [Fastify ecosystem](https://fastify.dev/ecosystem/)
 - [Benchmark: Fastify vs NestJS](https://github.com/fastify/benchmarks)
 - [Vercel Node.js runtime](https://vercel.com/docs/functions/runtimes/node-js)
-- [MongoDB best practices for serverless](https://www.mongodb.com/developer/products/atlas/serverless-mongodb-vercel/)
+- [MongoDB Atlas — Integrate with Vercel](https://www.mongodb.com/docs/atlas/reference/partner-integrations/vercel/)
 - [ADR-0002 (Superseded)](0002-backend-nestjs.md)
