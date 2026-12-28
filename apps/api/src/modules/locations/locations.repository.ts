@@ -37,7 +37,7 @@ export interface ListLocationsParams {
   limit?: number;
   skip?: number;
   filter?: Filter<Location>;
-  sort?: FindOptions<Location>['sort'];
+  sort?: FindOptions['sort'];
 }
 
 export interface ListLocationsResult {

@@ -69,7 +69,7 @@ export interface ListUsersParams {
   limit?: number;
   skip?: number;
   filter?: Filter<User>;
-  sort?: FindOptions<User>['sort'];
+  sort?: FindOptions['sort'];
 }
 
 export interface ListUsersResult {
@@ -246,7 +246,7 @@ export class UsersRepository {
     limit?: number;
     skip?: number;
     filter?: Filter<User>;
-    sort?: FindOptions<User>['sort'];
+    sort?: FindOptions['sort'];
   }): Promise<ListUsersResult> {
     if (userIds.length === 0) return { items: [], total: 0 };
 

@@ -34,7 +34,7 @@ export interface ListCategoriesParams {
   limit?: number;
   skip?: number;
   filter?: Filter<Category>;
-  sort?: FindOptions<Category>['sort'];
+  sort?: FindOptions['sort'];
 }
 
 export interface ListCategoriesResult {

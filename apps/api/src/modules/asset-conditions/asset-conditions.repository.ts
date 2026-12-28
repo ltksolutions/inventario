@@ -13,7 +13,7 @@ export interface ListAssetConditionsParams {
   limit?: number;
   skip?: number;
   filter?: Filter<AssetConditionEntry>;
-  sort?: FindOptions<AssetConditionEntry>['sort'];
+  sort?: FindOptions['sort'];
 }
 
 export interface ListAssetConditionsResult {
