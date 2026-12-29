@@ -13,6 +13,10 @@ Formát vychádza zo štandardu [Keep a Changelog](https://keepachangelog.com/en
 
 ### Security
 
+- **`@xmldom/xmldom` 0.9.10 → 0.9.12 (2026-12-29)** — bezpečnostná aktualizácia
+  nepriamej závislosti v `apps/docs`, s ňou `speech-rule-engine` 4.1.4 → 4.1.6.
+  API a aplikácia balík nepoužívajú.
+  Session log: `docs/sessions/2026-12-29-xmldom-0-9-12.md`.
 - **Fastify 5.12.1 → 5.12.10 (2026-12-29)** — bezpečnostná aktualizácia servera
   `apps/api`, s ňou `fast-uri` na 3.1.9 a 4.2.4. Bez zmeny kódu.
   Session log: `docs/sessions/2026-12-29-fastify-5-12-10.md`.
