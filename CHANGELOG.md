@@ -13,6 +13,12 @@ Formát vychádza zo štandardu [Keep a Changelog](https://keepachangelog.com/en
 
 ### Security
 
+- **Nepriame závislosti (2026-12-29)** — spoločná bezpečnostná aktualizácia
+  v rámci povolených rozsahov: `undici`, `follow-redirects`, `ip-address`,
+  `glob`, `cross-spawn`, `brace-expansion`, `postcss`, `js-yaml`, `dompurify`,
+  `mermaid` a ďalšie. Nové `pnpm.overrides` pre `postcss` v Next.js a `js-yaml`
+  v `@redocly/openapi-core`. Kód sa nemení.
+  Session log: `docs/sessions/2026-12-29-transitive-dependencies.md`.
 - **`@xmldom/xmldom` 0.9.10 → 0.9.12 (2026-12-29)** — bezpečnostná aktualizácia
   nepriamej závislosti v `apps/docs`, s ňou `speech-rule-engine` 4.1.4 → 4.1.6.
   API a aplikácia balík nepoužívajú.
