@@ -13,6 +13,9 @@ Formát vychádza zo štandardu [Keep a Changelog](https://keepachangelog.com/en
 
 ### Security
 
+- **Fastify 5.12.1 → 5.12.10 (2026-12-29)** — bezpečnostná aktualizácia servera
+  `apps/api`, s ňou `fast-uri` na 3.1.9 a 4.2.4. Bez zmeny kódu.
+  Session log: `docs/sessions/2026-12-29-fastify-5-12-10.md`.
 - **`@fastify/jwt` 9.1.0 → 10.2.10 (2026-12-29)** — bezpečnostná aktualizácia
   v `apps/api`, s ňou `fast-jwt` 5.0.6 → 6.3.8. Bez zmeny kódu a správania;
   balík je iba deklarovaný, tokeny sa overujú cez `jose`.
