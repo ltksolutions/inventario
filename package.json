@@ -58,5 +58,11 @@
     "*.{json,md,yaml,yml,css}": [
       "prettier --write"
     ]
+  },
+  "pnpm": {
+    "overrides": {
+      "next>postcss": "^8.5.35",
+      "@redocly/openapi-core>js-yaml": "^4.3.3"
+    }
   }
 }
