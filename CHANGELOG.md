@@ -13,6 +13,10 @@ Formát vychádza zo štandardu [Keep a Changelog](https://keepachangelog.com/en
 
 ### Security
 
+- **`@fastify/jwt` 9.1.0 → 10.2.10 (2026-12-29)** — bezpečnostná aktualizácia
+  v `apps/api`, s ňou `fast-jwt` 5.0.6 → 6.3.8. Bez zmeny kódu a správania;
+  balík je iba deklarovaný, tokeny sa overujú cez `jose`.
+  Session log: `docs/sessions/2026-12-29-fastify-jwt-10.md`.
 - **Ovládač MongoDB 6.21.0 → 7.10.1 (2026-12-28)** — bezpečnostná aktualizácia
   balíka `mongodb` v `apps/api`. Bez zmeny správania; v šiestich súboroch
   `*.repository.ts` sa upravil iba zápis typu triedenia.
