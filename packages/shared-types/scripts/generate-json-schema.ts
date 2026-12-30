@@ -18,11 +18,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 
 import * as schemas from '../src/schemas/index.js';
-
-import type { ZodTypeAny } from 'zod';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = resolve(__dirname, '..', 'generated', 'json-schema.json');
@@ -31,7 +29,7 @@ const OUTPUT_PATH = resolve(__dirname, '..', 'generated', 'json-schema.json');
  * Schémy, ktoré chceme exportovať do JSON Schema.
  * Kľúč = názov v Mongo collection / OpenAPI komponente.
  */
-const SCHEMAS_TO_GENERATE: Record<string, ZodTypeAny> = {
+const SCHEMAS_TO_GENERATE: Record<string, z.ZodType> = {
   // Core entity schémy (pre Mongo $jsonSchema validátory)
   Asset: schemas.AssetSchema,
   Attachment: schemas.AttachmentSchema,
@@ -85,10 +83,11 @@ async function main(): Promise<void> {
 
   for (const [name, schema] of Object.entries(SCHEMAS_TO_GENERATE)) {
     try {
-      const jsonSchema = zodToJsonSchema(schema, {
-        name,
-        $refStrategy: 'none', // Inline všetky referencie (Mongo $jsonSchema nepodporuje $ref)
-        target: 'jsonSchema7',
+      const jsonSchema = z.toJSONSchema(schema, {
+        target: 'draft-7',
+        io: 'input', // Polia s `.default()` nie sú povinné
+        reused: 'inline', // Mongo $jsonSchema nepodporuje $ref
+        unrepresentable: 'any', // Binárny obsah a transformácie nemajú JSON Schema tvar
       });
 
       definitions[name] = jsonSchema;

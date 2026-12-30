@@ -179,8 +179,7 @@ pnpm clean
 
 ## Závislosti
 
-- **zod** `^3.23.8` — runtime validácia + typová inferencia
-- **zod-to-json-schema** `^3.23.5` — generovanie JSON Schema
+- **zod** `^4.6.7` — runtime validácia, typová inferencia a generovanie JSON Schema
 
 Tento balíček je **runtime dependency** pre `apps/api` aj `apps/web`. Drž ho ľahký
 — **nepridávaj** sem nič, čo nesúvisí so schémou.

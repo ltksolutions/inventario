@@ -10,6 +10,7 @@ import {
   OrganisationScopedSchema,
   SoftDeleteSchema,
 } from './common.js';
+import { toPatchSchema } from './patch-schema.js';
 
 /**
  * Kategória majetku — dvojúrovňový číselník (root + hodnoty), JEDINÝ
@@ -93,15 +94,17 @@ export type CreateCategoryInput = z.infer<typeof CreateCategorySchema>;
  * `organisationId`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy`,
  * `deletedAt`, `deletedBy`) sú vylúčené — spravuje ich server.
  */
-export const UpdateCategorySchema = CategorySchema.omit({
-  _id: true,
-  organisationId: true,
-  createdAt: true,
-  updatedAt: true,
-  createdBy: true,
-  updatedBy: true,
-  deletedAt: true,
-  deletedBy: true,
-}).partial();
+export const UpdateCategorySchema = toPatchSchema(
+  CategorySchema.omit({
+    _id: true,
+    organisationId: true,
+    createdAt: true,
+    updatedAt: true,
+    createdBy: true,
+    updatedBy: true,
+    deletedAt: true,
+    deletedBy: true,
+  }),
+);
 
 export type UpdateCategoryInput = z.infer<typeof UpdateCategorySchema>;

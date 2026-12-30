@@ -156,11 +156,12 @@ function addErrorResponses(response: Record<string, unknown>, codes: readonly nu
  * Obal nad `jsonSchemaTransform`, ktorý dopĺňa `operationId`. Ak si ho
  * route nastavila v `schema`, ostáva nedotknutý.
  *
- * `jsonSchemaTransform` sám dostáva len `{ schema, url }` — metóda je v
- * `route`, ktorú posiela @fastify/swagger.
+ * `jsonSchemaTransform` dostáva celý vstup, lebo podľa verzie dokumentu
+ * vyberá tvar JSON Schema. Metóda je v `route`, ktorú posiela @fastify/swagger.
  */
-const withOperationId: SwaggerTransform = ({ schema, url, route }) => {
-  const result = jsonSchemaTransform({ schema, url });
+const withOperationId: SwaggerTransform = (input) => {
+  const { schema, route } = input;
+  const result = jsonSchemaTransform(input);
   const method = Array.isArray(route.method) ? route.method[0] : route.method;
 
   if (typeof method !== 'string') return result;

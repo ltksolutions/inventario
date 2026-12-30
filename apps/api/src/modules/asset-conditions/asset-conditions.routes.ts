@@ -12,6 +12,7 @@
  *   DELETE /v1/asset-conditions/:id   ADMIN only (FK protected)
  */
 
+import { toPatchSchema } from '@inventario/shared-types';
 import { z } from 'zod';
 
 import { ensureIndexesOnBoot } from '../../lib/ensure-indexes.js';
@@ -51,7 +52,7 @@ const CreateBodySchema = z.object({
   sortOrder: z.number().int().default(0),
 });
 
-const UpdateBodySchema = CreateBodySchema.partial();
+const UpdateBodySchema = toPatchSchema(CreateBodySchema);
 
 const ItemResponseSchema = z.record(z.string(), z.unknown());
 const ListResponseSchema = z.object({

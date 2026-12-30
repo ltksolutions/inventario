@@ -17,3 +17,4 @@ export * from './organisation.js';
 export * from './passkey.js';
 export * from './stock-movement.js';
 export * from './user.js';
+export * from './patch-schema.js';

@@ -21,6 +21,7 @@ import { z } from 'zod';
 import { USER_ROLE_VALUES } from '../enums/user-role.js';
 
 import { BaseDocumentSchema, ObjectIdSchema, SoftDeleteSchema, TimestampSchema } from './common.js';
+import { toPatchSchema } from './patch-schema.js';
 
 import type { UserRole } from '../enums/user-role.js';
 
@@ -97,7 +98,7 @@ export const MembershipSchema = BaseDocumentSchema.merge(SoftDeleteSchema).exten
       email: z.boolean().default(true),
       push: z.boolean().default(false),
     })
-    .default({}),
+    .prefault({}),
 });
 
 export type Membership = z.infer<typeof MembershipSchema>;
@@ -122,14 +123,16 @@ export type CreateMembershipInput = z.infer<typeof CreateMembershipSchema>;
  * PATCH payload — only mutable per-tenant fields.
  * role, organizationalUnit, teams, status, mustChangePassword.
  */
-export const UpdateMembershipSchema = MembershipSchema.pick({
-  role: true,
-  organizationalUnit: true,
-  teams: true,
-  status: true,
-  mustChangePassword: true,
-  notifications: true,
-}).partial();
+export const UpdateMembershipSchema = toPatchSchema(
+  MembershipSchema.pick({
+    role: true,
+    organizationalUnit: true,
+    teams: true,
+    status: true,
+    mustChangePassword: true,
+    notifications: true,
+  }),
+);
 
 export type UpdateMembershipInput = z.infer<typeof UpdateMembershipSchema>;
 

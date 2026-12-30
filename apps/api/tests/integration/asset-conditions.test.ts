@@ -181,6 +181,36 @@ describe('/v1/asset-conditions', () => {
       expect(res.json<{ slug: string }>().slug).toBe('povodna-cond');
     });
 
+    it('keeps fields that are not in the PATCH body', async () => {
+      const created = await app.inject({
+        method: 'POST',
+        url: '/v1/asset-conditions',
+        headers: { cookie: `inv_access=${adminToken}` },
+        payload: validCreateAssetConditionBody({
+          slug: 'keep-fields',
+          color: '#A1B2C3',
+          icon: 'star',
+          isActive: false,
+          sortOrder: 7,
+        }),
+      });
+      expect(created.statusCode).toBe(201);
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/v1/asset-conditions/${created.json<{ _id: string }>()._id}`,
+        headers: { cookie: `inv_access=${adminToken}` },
+        payload: { name: 'Premenovaná' },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toMatchObject({
+        name: 'Premenovaná',
+        color: '#A1B2C3',
+        icon: 'star',
+        isActive: false,
+        sortOrder: 7,
+      });
+    });
+
     it('rejects PATCH for EMPLOYEE with 403', async () => {
       const entry = await insertTestAssetCondition(app, { slug: 'emp-patch-cond' });
       const res = await app.inject({

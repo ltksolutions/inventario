@@ -58,7 +58,7 @@ components:
                 example: body.name
               message:
                 type: string
-                example: String must contain at least 1 character(s)
+                example: "Too small: expected string to have >=1 characters"
               code:
                 type: string
                 example: too_small
@@ -99,6 +99,7 @@ paths:
                   timestamp:
                     type: string
                     format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                 required:
                   - status
                   - uptime
@@ -145,6 +146,7 @@ paths:
                   timestamp:
                     type: string
                     format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                 required:
                   - status
                   - checks
@@ -182,6 +184,7 @@ paths:
                   timestamp:
                     type: string
                     format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                 required:
                   - status
                   - checks
@@ -203,6 +206,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "401":
           description: Chýbajúca alebo neplatná autentifikácia — `inv_access` cookie nie je prítomná, expirovala, alebo tenant/používateľ nie je použiteľný.
@@ -240,263 +245,255 @@ paths:
                   minLength: 1
                   maxLength: 200
                 primaryContactEmail:
-                  type:
-                    - string
-                    - "null"
-                  format: email
+                  anyOf:
+                    - type: string
+                      format: email
+                      pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                    - type: "null"
                 billing:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    legalName:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 200
-                      default: null
-                    ico:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^\d{8}$
-                      default: null
-                    dic:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^\d{10}$
-                      default: null
-                    isVatPayer:
-                      type: boolean
-                      default: false
-                    icDph:
-                      default: null
-                      anyOf:
-                        - allOf:
-                            - type: string
-                            - type: string
-                              pattern: ^SK\d{10}$
-                        - type: "null"
-                    businessRegistration:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 300
-                      default: null
-                    iban:
-                      default: null
-                      anyOf:
-                        - allOf:
-                            - type: string
-                            - type: string
-                              pattern: ^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$
-                        - type: "null"
-                    billingEmail:
-                      type:
-                        - string
-                        - "null"
-                      format: email
-                      default: null
-                    registeredAddress:
-                      type:
-                        - object
-                        - "null"
+                  anyOf:
+                    - type: object
                       properties:
-                        street:
-                          type: string
-                          minLength: 1
-                          maxLength: 200
-                        city:
-                          type: string
-                          minLength: 1
-                          maxLength: 120
-                        postalCode:
-                          type: string
-                          minLength: 1
-                          maxLength: 16
-                        countryCode:
-                          type: string
-                          pattern: ^[A-Z]{2}$
-                          default: SK
-                      required:
-                        - street
-                        - city
-                        - postalCode
+                        legalName:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 200
+                            - type: "null"
+                        ico:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^\d{8}$
+                            - type: "null"
+                        dic:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^\d{10}$
+                            - type: "null"
+                        isVatPayer:
+                          default: false
+                          type: boolean
+                        icDph:
+                          type:
+                            - string
+                            - "null"
+                        businessRegistration:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 300
+                            - type: "null"
+                        iban:
+                          type:
+                            - string
+                            - "null"
+                        billingEmail:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: email
+                              pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                            - type: "null"
+                        registeredAddress:
+                          default: null
+                          anyOf:
+                            - type: object
+                              properties:
+                                street:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 200
+                                city:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 120
+                                postalCode:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 16
+                                countryCode:
+                                  default: SK
+                                  type: string
+                                  pattern: ^[A-Z]{2}$
+                              required:
+                                - street
+                                - city
+                                - postalCode
+                              additionalProperties: false
+                            - type: "null"
+                        mailingAddress:
+                          default: null
+                          anyOf:
+                            - type: object
+                              properties:
+                                street:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 200
+                                city:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 120
+                                postalCode:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 16
+                                countryCode:
+                                  default: SK
+                                  type: string
+                                  pattern: ^[A-Z]{2}$
+                              required:
+                                - street
+                                - city
+                                - postalCode
+                              additionalProperties: false
+                            - type: "null"
                       additionalProperties: false
-                      default: null
-                    mailingAddress:
-                      type:
-                        - object
-                        - "null"
-                      properties:
-                        street:
-                          type: string
-                          minLength: 1
-                          maxLength: 200
-                        city:
-                          type: string
-                          minLength: 1
-                          maxLength: 120
-                        postalCode:
-                          type: string
-                          minLength: 1
-                          maxLength: 16
-                        countryCode:
-                          type: string
-                          pattern: ^[A-Z]{2}$
-                          default: SK
-                      required:
-                        - street
-                        - city
-                        - postalCode
-                      additionalProperties: false
-                      default: null
-                  additionalProperties: false
+                    - type: "null"
                 brandKit:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    presetId:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 64
-                      default: null
-                    logoUrl:
-                      type:
-                        - string
-                        - "null"
-                      format: uri
-                      default: null
-                    faviconUrl:
-                      type:
-                        - string
-                        - "null"
-                      format: uri
-                      default: null
-                    primary:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    primaryFg:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    accent:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    accentFg:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    logoDot:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    fontFamilySans:
-                      type:
-                        - string
-                        - "null"
-                      enum:
-                        - system-ui
-                        - Inter
-                        - Open Sans
-                        - Roboto
-                        - Lato
-                        - null
-                      default: null
-                  additionalProperties: false
+                  anyOf:
+                    - type: object
+                      properties:
+                        presetId:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 64
+                            - type: "null"
+                        logoUrl:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: uri
+                            - type: "null"
+                        faviconUrl:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: uri
+                            - type: "null"
+                        primary:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        primaryFg:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        accent:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        accentFg:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        logoDot:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        fontFamilySans:
+                          default: null
+                          anyOf:
+                            - type: string
+                              enum:
+                                - system-ui
+                                - Inter
+                                - Open Sans
+                                - Roboto
+                                - Lato
+                            - type: "null"
+                      additionalProperties: false
+                    - type: "null"
                 foundContactInfo:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    email:
-                      type:
-                        - string
-                        - "null"
-                      format: email
-                      default: null
-                    phone:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 30
-                      default: null
-                    message:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 500
-                      default: null
-                  additionalProperties: false
+                  anyOf:
+                    - type: object
+                      properties:
+                        email:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: email
+                              pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                            - type: "null"
+                        phone:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 30
+                            - type: "null"
+                        message:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 500
+                            - type: "null"
+                    - type: "null"
                 inventoryNumberFormat:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    prefix:
-                      type: string
-                      pattern: ^[A-Z]{1,5}$
-                    padding:
-                      type: integer
-                      minimum: 1
-                      maximum: 8
-                      default: 4
-                    includeYear:
-                      type: boolean
-                      default: true
-                    resetYearly:
-                      type: boolean
-                      default: true
-                  required:
-                    - prefix
-                  additionalProperties: false
-                protocolSettings:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    paperSize:
-                      type: string
-                      enum:
-                        - A4
-                        - LETTER
-                    numberFormat:
-                      type:
-                        - object
-                        - "null"
+                  anyOf:
+                    - type: object
                       properties:
                         prefix:
                           type: string
                           pattern: ^[A-Z]{1,5}$
                         padding:
-                          type: integer
-                          minimum: 3
-                          maximum: 8
-                        initialSeq:
+                          default: 4
                           type: integer
                           minimum: 1
+                          maximum: 8
+                        includeYear:
+                          default: true
+                          type: boolean
+                        resetYearly:
+                          default: true
+                          type: boolean
                       required:
                         - prefix
-                        - padding
-                        - initialSeq
-                      additionalProperties: false
-                  additionalProperties: false
+                    - type: "null"
+                protocolSettings:
+                  anyOf:
+                    - type: object
+                      properties:
+                        paperSize:
+                          type: string
+                          enum:
+                            - A4
+                            - LETTER
+                        numberFormat:
+                          anyOf:
+                            - type: object
+                              properties:
+                                prefix:
+                                  type: string
+                                  pattern: ^[A-Z]{1,5}$
+                                padding:
+                                  type: integer
+                                  minimum: 3
+                                  maximum: 8
+                                initialSeq:
+                                  type: integer
+                                  minimum: 1
+                                  maximum: 9007199254740991
+                              required:
+                                - prefix
+                                - padding
+                                - initialSeq
+                            - type: "null"
+                    - type: "null"
                 allowedAuthProviders:
+                  minItems: 1
                   type: array
                   items:
                     type: string
@@ -505,7 +502,6 @@ paths:
                       - APPLE
                       - MICROSOFT
                       - EMAIL
-                  minItems: 1
                 memberJoinPolicy:
                   type: string
                   enum:
@@ -518,100 +514,99 @@ paths:
                     type: string
                     pattern: ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
                 entraTenantId:
-                  type:
-                    - string
-                    - "null"
-                  format: uuid
+                  anyOf:
+                    - type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$
+                    - type: "null"
                 customDomain:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 253
-                  pattern: ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
+                  anyOf:
+                    - type: string
+                      maxLength: 253
+                      pattern: ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
+                    - type: "null"
                 microsoftOAuth:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    clientId:
-                      type: string
-                      minLength: 1
-                      maxLength: 200
-                    clientSecret:
-                      type: string
-                      maxLength: 500
-                    tenantMode:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 64
-                  required:
-                    - clientId
-                  additionalProperties: false
+                  anyOf:
+                    - type: object
+                      properties:
+                        clientId:
+                          type: string
+                          minLength: 1
+                          maxLength: 200
+                        clientSecret:
+                          type: string
+                          maxLength: 500
+                        tenantMode:
+                          anyOf:
+                            - type: string
+                              maxLength: 64
+                            - type: "null"
+                      required:
+                        - clientId
+                      additionalProperties: false
+                    - type: "null"
                 appBaseUrl:
-                  type:
-                    - string
-                    - "null"
-                  format: uri
+                  anyOf:
+                    - type: string
+                      format: uri
+                    - type: "null"
                 publicAssetLookup:
                   type: boolean
                 labelPrinting:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    mode:
-                      type: string
-                      enum:
-                        - PDF_SHEET
-                        - ZEBRA_ZPL
-                      default: PDF_SHEET
-                    pdfPreset:
-                      type: string
-                      enum:
-                        - avery-l7160
-                        - avery-l7163
-                      default: avery-l7160
-                    zplLabelWidthMm:
-                      type: integer
-                      minimum: 10
-                      maximum: 200
-                      default: 50
-                    zplLabelHeightMm:
-                      type: integer
-                      minimum: 10
-                      maximum: 200
-                      default: 25
-                    zplDpi:
-                      anyOf:
-                        - type: number
-                          enum:
-                            - 203
-                        - type: number
-                          enum:
-                            - 300
-                      default: 203
-                    zplDarkness:
-                      type: integer
-                      minimum: 0
-                      maximum: 30
-                      default: 20
-                    finderText:
-                      type: object
+                  anyOf:
+                    - type: object
                       properties:
-                        enabled:
-                          type: boolean
-                          default: false
-                        text:
+                        mode:
+                          default: PDF_SHEET
                           type: string
-                          maxLength: 120
-                          default: Našli ste ma? Naskenujte a pomôžte ma vrátiť.
+                          enum:
+                            - PDF_SHEET
+                            - ZEBRA_ZPL
+                        pdfPreset:
+                          default: avery-l7160
+                          type: string
+                          enum:
+                            - avery-l7160
+                            - avery-l7163
+                        zplLabelWidthMm:
+                          default: 50
+                          type: integer
+                          minimum: 10
+                          maximum: 200
+                        zplLabelHeightMm:
+                          default: 25
+                          type: integer
+                          minimum: 10
+                          maximum: 200
+                        zplDpi:
+                          default: 203
+                          anyOf:
+                            - type: number
+                              enum:
+                                - 203
+                            - type: number
+                              enum:
+                                - 300
+                        zplDarkness:
+                          default: 20
+                          type: integer
+                          minimum: 0
+                          maximum: 30
+                        finderText:
+                          default:
+                            enabled: false
+                            text: Našli ste ma? Naskenujte a pomôžte ma vrátiť.
+                          type: object
+                          properties:
+                            enabled:
+                              default: false
+                              type: boolean
+                            text:
+                              default: Našli ste ma? Naskenujte a pomôžte ma vrátiť.
+                              type: string
+                              maxLength: 120
                       additionalProperties: false
-                      default:
-                        enabled: false
-                        text: Našli ste ma? Naskenujte a pomôžte ma vrátiť.
-                  additionalProperties: false
-              additionalProperties: false
+                    - type: "null"
               description: "Tenant self-service: úprava vlastnej organizácie (názov, kontakt, billing, branding, auth doména, tlač štítkov)."
         description: "Tenant self-service: úprava vlastnej organizácie (názov, kontakt, billing, branding, auth doména, tlač štítkov)."
       security:
@@ -623,6 +618,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -664,6 +661,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "401":
           description: Chýbajúca alebo neplatná autentifikácia — `inv_access` cookie nie je prítomná, expirovala, alebo tenant/používateľ nie je použiteľný.
@@ -692,17 +691,18 @@ paths:
       description: "Returns a paginated list of organisations sorted by displayName. Soft-deleted are excluded by default; pass `includeDeleted=true` to see them. Optional filters: status, plan. Requires ADMIN role."
       parameters:
         - schema:
+            default: 50
             type: integer
             minimum: 1
             maximum: 200
-            default: 50
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -727,10 +727,10 @@ paths:
         - schema:
             type: string
             enum:
+              - "0"
+              - "1"
               - "true"
               - "false"
-              - "1"
-              - "0"
           in: query
           name: includeDeleted
           required: false
@@ -748,6 +748,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -755,12 +757,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -820,223 +825,217 @@ paths:
                   maxLength: 40
                   pattern: ^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$
                 entraTenantId:
-                  type:
-                    - string
-                    - "null"
-                  format: uuid
                   default: null
+                  anyOf:
+                    - type: string
+                      format: uuid
+                      pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$
+                    - type: "null"
                 customDomain:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 253
-                  pattern: ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
                   default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 253
+                      pattern: ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
+                    - type: "null"
                 status:
+                  default: ACTIVE
                   type: string
                   enum:
                     - ACTIVE
                     - SUSPENDED
                     - ARCHIVED
-                  default: ACTIVE
                 plan:
+                  default: FREE
                   type: string
                   enum:
                     - FREE
                     - PRO
                     - ENTERPRISE
-                  default: FREE
                 primaryContactEmail:
-                  type:
-                    - string
-                    - "null"
-                  format: email
                   default: null
-                brandKit:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    presetId:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 64
-                      default: null
-                    logoUrl:
-                      type:
-                        - string
-                        - "null"
-                      format: uri
-                      default: null
-                    faviconUrl:
-                      type:
-                        - string
-                        - "null"
-                      format: uri
-                      default: null
-                    primary:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    primaryFg:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    accent:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    accentFg:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    logoDot:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    fontFamilySans:
-                      type:
-                        - string
-                        - "null"
-                      enum:
-                        - system-ui
-                        - Inter
-                        - Open Sans
-                        - Roboto
-                        - Lato
-                        - null
-                      default: null
-                  additionalProperties: false
-                  default: null
-                billing:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    legalName:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 200
-                      default: null
-                    ico:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^\d{8}$
-                      default: null
-                    dic:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^\d{10}$
-                      default: null
-                    isVatPayer:
-                      type: boolean
-                      default: false
-                    icDph:
-                      default: null
-                      anyOf:
-                        - allOf:
-                            - type: string
-                            - type: string
-                              pattern: ^SK\d{10}$
-                        - type: "null"
-                    businessRegistration:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 300
-                      default: null
-                    iban:
-                      default: null
-                      anyOf:
-                        - allOf:
-                            - type: string
-                            - type: string
-                              pattern: ^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$
-                        - type: "null"
-                    billingEmail:
-                      type:
-                        - string
-                        - "null"
+                  anyOf:
+                    - type: string
                       format: email
-                      default: null
-                    registeredAddress:
-                      type:
-                        - object
-                        - "null"
-                      properties:
-                        street:
-                          type: string
-                          minLength: 1
-                          maxLength: 200
-                        city:
-                          type: string
-                          minLength: 1
-                          maxLength: 120
-                        postalCode:
-                          type: string
-                          minLength: 1
-                          maxLength: 16
-                        countryCode:
-                          type: string
-                          pattern: ^[A-Z]{2}$
-                          default: SK
-                      required:
-                        - street
-                        - city
-                        - postalCode
-                      additionalProperties: false
-                      default: null
-                    mailingAddress:
-                      type:
-                        - object
-                        - "null"
-                      properties:
-                        street:
-                          type: string
-                          minLength: 1
-                          maxLength: 200
-                        city:
-                          type: string
-                          minLength: 1
-                          maxLength: 120
-                        postalCode:
-                          type: string
-                          minLength: 1
-                          maxLength: 16
-                        countryCode:
-                          type: string
-                          pattern: ^[A-Z]{2}$
-                          default: SK
-                      required:
-                        - street
-                        - city
-                        - postalCode
-                      additionalProperties: false
-                      default: null
-                  additionalProperties: false
+                      pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                    - type: "null"
+                brandKit:
                   default: null
+                  anyOf:
+                    - type: object
+                      properties:
+                        presetId:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 64
+                            - type: "null"
+                        logoUrl:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: uri
+                            - type: "null"
+                        faviconUrl:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: uri
+                            - type: "null"
+                        primary:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        primaryFg:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        accent:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        accentFg:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        logoDot:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        fontFamilySans:
+                          default: null
+                          anyOf:
+                            - type: string
+                              enum:
+                                - system-ui
+                                - Inter
+                                - Open Sans
+                                - Roboto
+                                - Lato
+                            - type: "null"
+                      additionalProperties: false
+                    - type: "null"
+                billing:
+                  anyOf:
+                    - type: object
+                      properties:
+                        legalName:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 200
+                            - type: "null"
+                        ico:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^\d{8}$
+                            - type: "null"
+                        dic:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^\d{10}$
+                            - type: "null"
+                        isVatPayer:
+                          default: false
+                          type: boolean
+                        icDph:
+                          type:
+                            - string
+                            - "null"
+                        businessRegistration:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 300
+                            - type: "null"
+                        iban:
+                          type:
+                            - string
+                            - "null"
+                        billingEmail:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: email
+                              pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                            - type: "null"
+                        registeredAddress:
+                          default: null
+                          anyOf:
+                            - type: object
+                              properties:
+                                street:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 200
+                                city:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 120
+                                postalCode:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 16
+                                countryCode:
+                                  default: SK
+                                  type: string
+                                  pattern: ^[A-Z]{2}$
+                              required:
+                                - street
+                                - city
+                                - postalCode
+                              additionalProperties: false
+                            - type: "null"
+                        mailingAddress:
+                          default: null
+                          anyOf:
+                            - type: object
+                              properties:
+                                street:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 200
+                                city:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 120
+                                postalCode:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 16
+                                countryCode:
+                                  default: SK
+                                  type: string
+                                  pattern: ^[A-Z]{2}$
+                              required:
+                                - street
+                                - city
+                                - postalCode
+                              additionalProperties: false
+                            - type: "null"
+                      additionalProperties: false
+                    - type: "null"
                 settings:
-                  type: object
-                  additionalProperties: {}
                   default: {}
+                  type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties: {}
               required:
                 - displayName
                 - slug
-              additionalProperties: false
               description: Telo pre vytvorenie organizácie (tenanta).
         description: Telo pre vytvorenie organizácie (tenanta).
       security:
@@ -1048,6 +1047,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -1096,6 +1097,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -1145,11 +1148,11 @@ paths:
                   minLength: 1
                   maxLength: 200
                 customDomain:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 253
-                  pattern: ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
+                  anyOf:
+                    - type: string
+                      maxLength: 253
+                      pattern: ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
+                    - type: "null"
                 status:
                   type: string
                   enum:
@@ -1163,196 +1166,190 @@ paths:
                     - PRO
                     - ENTERPRISE
                 primaryContactEmail:
-                  type:
-                    - string
-                    - "null"
-                  format: email
-                brandKit:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    presetId:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 64
-                      default: null
-                    logoUrl:
-                      type:
-                        - string
-                        - "null"
-                      format: uri
-                      default: null
-                    faviconUrl:
-                      type:
-                        - string
-                        - "null"
-                      format: uri
-                      default: null
-                    primary:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    primaryFg:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    accent:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    accentFg:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    logoDot:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^#[0-9a-fA-F]{6}$
-                      default: null
-                    fontFamilySans:
-                      type:
-                        - string
-                        - "null"
-                      enum:
-                        - system-ui
-                        - Inter
-                        - Open Sans
-                        - Roboto
-                        - Lato
-                        - null
-                      default: null
-                  additionalProperties: false
-                billing:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    legalName:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 200
-                      default: null
-                    ico:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^\d{8}$
-                      default: null
-                    dic:
-                      type:
-                        - string
-                        - "null"
-                      pattern: ^\d{10}$
-                      default: null
-                    isVatPayer:
-                      type: boolean
-                      default: false
-                    icDph:
-                      default: null
-                      anyOf:
-                        - allOf:
-                            - type: string
-                            - type: string
-                              pattern: ^SK\d{10}$
-                        - type: "null"
-                    businessRegistration:
-                      type:
-                        - string
-                        - "null"
-                      maxLength: 300
-                      default: null
-                    iban:
-                      default: null
-                      anyOf:
-                        - allOf:
-                            - type: string
-                            - type: string
-                              pattern: ^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$
-                        - type: "null"
-                    billingEmail:
-                      type:
-                        - string
-                        - "null"
+                  anyOf:
+                    - type: string
                       format: email
-                      default: null
-                    registeredAddress:
-                      type:
-                        - object
-                        - "null"
+                      pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                    - type: "null"
+                brandKit:
+                  anyOf:
+                    - type: object
                       properties:
-                        street:
-                          type: string
-                          minLength: 1
-                          maxLength: 200
-                        city:
-                          type: string
-                          minLength: 1
-                          maxLength: 120
-                        postalCode:
-                          type: string
-                          minLength: 1
-                          maxLength: 16
-                        countryCode:
-                          type: string
-                          pattern: ^[A-Z]{2}$
-                          default: SK
-                      required:
-                        - street
-                        - city
-                        - postalCode
+                        presetId:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 64
+                            - type: "null"
+                        logoUrl:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: uri
+                            - type: "null"
+                        faviconUrl:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: uri
+                            - type: "null"
+                        primary:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        primaryFg:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        accent:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        accentFg:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        logoDot:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^#[0-9a-fA-F]{6}$
+                            - type: "null"
+                        fontFamilySans:
+                          default: null
+                          anyOf:
+                            - type: string
+                              enum:
+                                - system-ui
+                                - Inter
+                                - Open Sans
+                                - Roboto
+                                - Lato
+                            - type: "null"
                       additionalProperties: false
-                      default: null
-                    mailingAddress:
-                      type:
-                        - object
-                        - "null"
+                    - type: "null"
+                billing:
+                  anyOf:
+                    - type: object
                       properties:
-                        street:
-                          type: string
-                          minLength: 1
-                          maxLength: 200
-                        city:
-                          type: string
-                          minLength: 1
-                          maxLength: 120
-                        postalCode:
-                          type: string
-                          minLength: 1
-                          maxLength: 16
-                        countryCode:
-                          type: string
-                          pattern: ^[A-Z]{2}$
-                          default: SK
-                      required:
-                        - street
-                        - city
-                        - postalCode
+                        legalName:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 200
+                            - type: "null"
+                        ico:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^\d{8}$
+                            - type: "null"
+                        dic:
+                          default: null
+                          anyOf:
+                            - type: string
+                              pattern: ^\d{10}$
+                            - type: "null"
+                        isVatPayer:
+                          default: false
+                          type: boolean
+                        icDph:
+                          type:
+                            - string
+                            - "null"
+                        businessRegistration:
+                          default: null
+                          anyOf:
+                            - type: string
+                              maxLength: 300
+                            - type: "null"
+                        iban:
+                          type:
+                            - string
+                            - "null"
+                        billingEmail:
+                          default: null
+                          anyOf:
+                            - type: string
+                              format: email
+                              pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                            - type: "null"
+                        registeredAddress:
+                          default: null
+                          anyOf:
+                            - type: object
+                              properties:
+                                street:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 200
+                                city:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 120
+                                postalCode:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 16
+                                countryCode:
+                                  default: SK
+                                  type: string
+                                  pattern: ^[A-Z]{2}$
+                              required:
+                                - street
+                                - city
+                                - postalCode
+                              additionalProperties: false
+                            - type: "null"
+                        mailingAddress:
+                          default: null
+                          anyOf:
+                            - type: object
+                              properties:
+                                street:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 200
+                                city:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 120
+                                postalCode:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 16
+                                countryCode:
+                                  default: SK
+                                  type: string
+                                  pattern: ^[A-Z]{2}$
+                              required:
+                                - street
+                                - city
+                                - postalCode
+                              additionalProperties: false
+                            - type: "null"
                       additionalProperties: false
-                      default: null
-                  additionalProperties: false
+                    - type: "null"
                 settings:
                   type: object
+                  propertyNames:
+                    type: string
                   additionalProperties: {}
                 appBaseUrl:
-                  type:
-                    - string
-                    - "null"
-                  format: uri
+                  anyOf:
+                    - type: string
+                      format: uri
+                    - type: "null"
                 publicAssetLookup:
                   type: boolean
-              additionalProperties: false
               description: Čiastočná aktualizácia organizácie; všetky polia voliteľné.
         description: Čiastočná aktualizácia organizácie; všetky polia voliteľné.
       parameters:
@@ -1371,6 +1368,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -1420,10 +1419,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -1490,45 +1485,45 @@ paths:
                   displayName:
                     type: string
                   logoUrl:
-                    type:
-                      - string
-                      - "null"
-                    format: uri
+                    anyOf:
+                      - type: string
+                        format: uri
+                      - type: "null"
                   brandColors:
-                    type:
-                      - object
-                      - "null"
-                    properties:
-                      primary:
-                        type:
-                          - string
-                          - "null"
-                        pattern: ^#[0-9a-fA-F]{6}$
-                        description: "Hex farba #RRGGBB"
-                      primaryFg:
-                        type:
-                          - string
-                          - "null"
-                        pattern: ^#[0-9a-fA-F]{6}$
-                        description: "Hex farba #RRGGBB"
-                      accent:
-                        type:
-                          - string
-                          - "null"
-                        pattern: ^#[0-9a-fA-F]{6}$
-                        description: "Hex farba #RRGGBB"
-                      accentFg:
-                        type:
-                          - string
-                          - "null"
-                        pattern: ^#[0-9a-fA-F]{6}$
-                        description: "Hex farba #RRGGBB"
-                    required:
-                      - primary
-                      - primaryFg
-                      - accent
-                      - accentFg
-                    additionalProperties: false
+                    anyOf:
+                      - type: object
+                        properties:
+                          primary:
+                            anyOf:
+                              - type: string
+                                pattern: ^#[0-9a-fA-F]{6}$
+                                description: "Hex farba #RRGGBB"
+                              - type: "null"
+                          primaryFg:
+                            anyOf:
+                              - type: string
+                                pattern: ^#[0-9a-fA-F]{6}$
+                                description: "Hex farba #RRGGBB"
+                              - type: "null"
+                          accent:
+                            anyOf:
+                              - type: string
+                                pattern: ^#[0-9a-fA-F]{6}$
+                                description: "Hex farba #RRGGBB"
+                              - type: "null"
+                          accentFg:
+                            anyOf:
+                              - type: string
+                                pattern: ^#[0-9a-fA-F]{6}$
+                                description: "Hex farba #RRGGBB"
+                              - type: "null"
+                        required:
+                          - primary
+                          - primaryFg
+                          - accent
+                          - accentFg
+                        additionalProperties: false
+                      - type: "null"
                   allowedAuthProviders:
                     type: array
                     items:
@@ -1552,12 +1547,16 @@ paths:
                 properties:
                   statusCode:
                     type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
                   error:
                     type: string
                   message:
                     type: string
                   details:
                     type: object
+                    propertyNames:
+                      type: string
                     additionalProperties: {}
                   issues:
                     type: array
@@ -1589,12 +1588,16 @@ paths:
                 properties:
                   statusCode:
                     type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
                   error:
                     type: string
                   message:
                     type: string
                   details:
                     type: object
+                    propertyNames:
+                      type: string
                     additionalProperties: {}
                   issues:
                     type: array
@@ -1700,6 +1703,8 @@ paths:
                       - "null"
                   preferences:
                     type: object
+                    propertyNames:
+                      type: string
                     additionalProperties: {}
                   createdAt:
                     type: string
@@ -1761,6 +1766,8 @@ paths:
                   maxLength: 200
                 preferences:
                   type: object
+                  propertyNames:
+                    type: string
                   additionalProperties: {}
               additionalProperties: false
               description: Self-service profile update (GDPR čl. 16); firstName, lastName, displayName, preferences.
@@ -1774,6 +1781,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -1820,16 +1829,22 @@ paths:
                     type: string
                   profile:
                     type: object
+                    propertyNames:
+                      type: string
                     additionalProperties: {}
                   memberships:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   auditLog:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                 required:
                   - exportedAt
@@ -1864,17 +1879,18 @@ paths:
       description: "Returns a paginated list of users sorted by displayName. Soft-deleted users are always excluded. Optional filters: role, isActive, q (free-text across email + displayName + firstName + lastName, case-insensitive). Requires ASSET_MANAGER or ADMIN role — but ASSET_MANAGER callers receive a trimmed shape (_id, displayName, firstName, lastName, email, roles, isActive, lastLoginAt), never the full document (MFA state, GDPR restriction flags, etc. stay ADMIN-only). See `toManagerShape` below."
       parameters:
         - schema:
+            default: 50
             type: integer
             minimum: 1
             maximum: 200
-            default: 50
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -1891,10 +1907,10 @@ paths:
         - schema:
             type: string
             enum:
+              - "0"
+              - "1"
               - "true"
               - "false"
-              - "1"
-              - "0"
           in: query
           name: isActive
           required: false
@@ -1919,6 +1935,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -1926,12 +1944,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -1991,6 +2012,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -2052,7 +2075,7 @@ paths:
                 email:
                   type: string
                   format: email
-              additionalProperties: false
+                  pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
               description: Čiastočná aktualizácia používateľa (admin); isActive, firstName, lastName, displayName, email (LOCAL účty len). Roly → PATCH /v1/memberships/:id.
         description: Čiastočná aktualizácia používateľa (admin); isActive, firstName, lastName, displayName, email (LOCAL účty len). Roly → PATCH /v1/memberships/:id.
       parameters:
@@ -2071,6 +2094,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -2111,17 +2136,18 @@ paths:
       description: Minimalny zoznam osob v ramci tenanta (meno, rola, e-mail, aktivita) pre modul "Osoby". Na rozdiel od GET /v1/users nevracia cely User dokument. Vyzaduje ASSET_MANAGER alebo ADMIN.
       parameters:
         - schema:
+            default: 50
             type: integer
             minimum: 1
             maximum: 200
-            default: 50
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -2172,12 +2198,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -2233,11 +2262,6 @@ paths:
       responses:
         "204":
           description: MFA reset successfully
-          content:
-            application/json:
-              schema:
-                description: MFA reset successfully
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -2285,14 +2309,13 @@ paths:
                 restrict:
                   type: boolean
                 reason:
-                  type:
-                    - string
-                    - "null"
-                  minLength: 1
-                  maxLength: 500
+                  anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 500
+                    - type: "null"
               required:
                 - restrict
-              additionalProperties: false
               description: Set/clear processing restriction (GDPR Art. 18).
         description: Set/clear processing restriction (GDPR Art. 18).
       parameters:
@@ -2311,6 +2334,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -2351,17 +2376,18 @@ paths:
       description: Paginated list of assets (newest first). Soft-deleted excluded. Optional `q` filters across inventoryNumber, name, serialNumber, manufacturer, model and description.
       parameters:
         - schema:
+            default: 20
             type: integer
             minimum: 1
             maximum: 500
-            default: 20
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -2386,6 +2412,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -2393,12 +2421,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -2449,24 +2480,19 @@ paths:
               type: object
               properties:
                 serialNumber:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 200
                   default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: "null"
                 name:
                   type: string
                   minLength: 1
                   maxLength: 300
                 description:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 2000
-                    - type: "null"
+                  type:
+                    - string
+                    - "null"
                 categoryId:
                   type: string
                   pattern: ^[a-f\d]{24}$
@@ -2476,81 +2502,80 @@ paths:
                   type: string
                   pattern: ^[a-f\d]{24}$
                 manufacturer:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 200
                   default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: "null"
                 model:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 200
                   default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: "null"
                 acquiredAt:
                   type: string
                   format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
                 acquisitionCost:
-                  type:
-                    - number
-                    - "null"
-                  minimum: 0
-                  maximum: 1000000
                   default: null
+                  anyOf:
+                    - type: number
+                      minimum: 0
+                      maximum: 1000000
+                    - type: "null"
                 warrantyUntil:
-                  type:
-                    - string
-                    - "null"
-                  format: date-time
                   default: null
+                  anyOf:
+                    - type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                    - type: "null"
                 specs:
-                  type: object
-                  additionalProperties: {}
                   default: {}
+                  type: object
+                  propertyNames:
+                    type: string
+                  additionalProperties: {}
                 tags:
                   type: array
                   items:
-                    allOf:
-                      - type: string
-                      - type: string
-                        minLength: 1
-                        maxLength: 50
                     description: Normalizovaný tag (trim, zbalené medzery, malé písmená)
-                  default: []
+                    type: string
                 imageIds:
+                  default: []
                   type: array
                   items:
                     type: string
                     pattern: ^[a-f\d]{24}$
-                  default: []
                 internalNotes:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 5000
                   default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 5000
+                    - type: "null"
                 isLoanable:
-                  type: boolean
                   default: true
+                  type: boolean
                 requiresApproval:
-                  type: boolean
                   default: true
+                  type: boolean
                 trackingMode:
+                  default: SERIALIZED
                   type: string
                   enum:
                     - SERIALIZED
                     - BULK
-                  default: SERIALIZED
                 initialQuantity:
                   type: integer
                   exclusiveMinimum: 0
+                  maximum: 9007199254740991
               required:
                 - name
                 - categoryId
                 - condition
                 - locationId
                 - acquiredAt
-              additionalProperties: false
               description: Telo pre vytvorenie assetu; inventoryNumber a publicToken generuje server
         description: Telo pre vytvorenie assetu; inventoryNumber a publicToken generuje server
       security:
@@ -2562,6 +2587,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -2652,15 +2679,14 @@ paths:
                       type: object
                       properties:
                         tag:
-                          allOf:
-                            - type: string
-                            - type: string
-                              minLength: 1
-                              maxLength: 50
                           description: Normalizovaný tag (trim, zbalené medzery, malé písmená)
+                          type: string
+                          minLength: 1
+                          maxLength: 50
                         count:
                           type: integer
                           minimum: 0
+                          maximum: 9007199254740991
                       required:
                         - tag
                         - count
@@ -2701,23 +2727,14 @@ paths:
               type: object
               properties:
                 oldTag:
-                  allOf:
-                    - type: string
-                    - type: string
-                      minLength: 1
-                      maxLength: 50
                   description: Normalizovaný tag (trim, zbalené medzery, malé písmená)
+                  type: string
                 newTag:
-                  allOf:
-                    - type: string
-                    - type: string
-                      minLength: 1
-                      maxLength: 50
                   description: Normalizovaný tag (trim, zbalené medzery, malé písmená)
+                  type: string
               required:
                 - oldTag
                 - newTag
-              additionalProperties: false
       security:
         - bearerAuth: []
       responses:
@@ -2731,6 +2748,7 @@ paths:
                   affected:
                     type: integer
                     minimum: 0
+                    maximum: 9007199254740991
                 required:
                   - affected
                 additionalProperties: false
@@ -2773,15 +2791,10 @@ paths:
               type: object
               properties:
                 tag:
-                  allOf:
-                    - type: string
-                    - type: string
-                      minLength: 1
-                      maxLength: 50
                   description: Normalizovaný tag (trim, zbalené medzery, malé písmená)
+                  type: string
               required:
                 - tag
-              additionalProperties: false
       security:
         - bearerAuth: []
       responses:
@@ -2795,6 +2808,7 @@ paths:
                   affected:
                     type: integer
                     minimum: 0
+                    maximum: 9007199254740991
                 required:
                   - affected
                 additionalProperties: false
@@ -2845,6 +2859,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -2890,24 +2906,18 @@ paths:
               type: object
               properties:
                 serialNumber:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 200
-                  default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: "null"
                 name:
                   type: string
                   minLength: 1
                   maxLength: 300
                 description:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 2000
-                    - type: "null"
+                  type:
+                    - string
+                    - "null"
                 categoryId:
                   type: string
                   pattern: ^[a-f\d]{24}$
@@ -2930,76 +2940,64 @@ paths:
                   pattern: ^[a-f\d]{24}$
                   description: MongoDB ObjectId (24 hex znakov)
                 currentLoanId:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^[a-f\d]{24}$
-                  description: MongoDB ObjectId (24 hex znakov)
-                  default: null
+                  anyOf:
+                    - type: string
+                      pattern: ^[a-f\d]{24}$
+                      description: MongoDB ObjectId (24 hex znakov)
+                    - type: "null"
                 manufacturer:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 200
-                  default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: "null"
                 model:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 200
-                  default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 200
+                    - type: "null"
                 acquiredAt:
                   type: string
                   format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
                   description: ISO 8601 timestamp v UTC
                 acquisitionCost:
-                  type:
-                    - number
-                    - "null"
-                  minimum: 0
-                  maximum: 1000000
-                  default: null
+                  anyOf:
+                    - type: number
+                      minimum: 0
+                      maximum: 1000000
+                    - type: "null"
                 warrantyUntil:
-                  type:
-                    - string
-                    - "null"
-                  format: date-time
-                  description: ISO 8601 timestamp v UTC
-                  default: null
+                  anyOf:
+                    - type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                      description: ISO 8601 timestamp v UTC
+                    - type: "null"
                 specs:
                   type: object
+                  propertyNames:
+                    type: string
                   additionalProperties: {}
-                  default: {}
                 tags:
                   type: array
                   items:
-                    allOf:
-                      - type: string
-                      - type: string
-                        minLength: 1
-                        maxLength: 50
                     description: Normalizovaný tag (trim, zbalené medzery, malé písmená)
-                  default: []
+                    type: string
                 imageIds:
                   type: array
                   items:
                     type: string
                     pattern: ^[a-f\d]{24}$
                     description: MongoDB ObjectId (24 hex znakov)
-                  default: []
                 internalNotes:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 5000
-                  default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 5000
+                    - type: "null"
                 isLoanable:
                   type: boolean
-                  default: true
                 requiresApproval:
                   type: boolean
-                  default: true
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -3016,6 +3014,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -3065,10 +3065,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -3168,17 +3164,18 @@ paths:
       description: Záznamy auditu pre konkrétny majetok (najnovšie prvé), stránkované. Len ASSET_MANAGER/ADMIN. 404 ak majetok neexistuje v tenantovi.
       parameters:
         - schema:
+            default: 50
             type: integer
             minimum: 1
             maximum: 200
-            default: 50
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -3202,6 +3199,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -3209,12 +3208,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -3266,11 +3268,11 @@ paths:
       description: "On-demand QR render. URL zakodovana v QR: ${appBaseUrl}/scan/${publicToken}. Vyzaduje nastaveny appBaseUrl na Organisation - inak 409. Obrazok obsahuje aj logo organizacie v strede QR a inventoryNumber/nazov pod kodom. format=svg (default) alebo png."
       parameters:
         - schema:
+            default: svg
             type: string
             enum:
               - svg
               - png
-            default: svg
           in: query
           name: format
           required: false
@@ -3324,17 +3326,18 @@ paths:
       description: Záznamy auditu pre aktívny tenant (najnovšie prvé), stránkované, s voliteľnými filtrami podľa akcie (`action`), typu entity (`entityType`), osoby (`actorUserId`) a dátumového rozsahu (`dateFrom`/`dateTo`). Vyžaduje ASSET_MANAGER alebo ADMIN.
       parameters:
         - schema:
+            default: 50
             type: integer
             minimum: 1
             maximum: 200
-            default: 50
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -3451,12 +3454,14 @@ paths:
         - schema:
             type: string
             format: date-time
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
           in: query
           name: dateFrom
           required: false
         - schema:
             type: string
             format: date-time
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
           in: query
           name: dateTo
           required: false
@@ -3496,36 +3501,38 @@ paths:
                         action:
                           type: string
                         target:
-                          type:
-                            - object
-                            - "null"
-                          properties:
-                            entityType:
-                              type: string
-                            entityId:
-                              type:
-                                - string
-                                - "null"
-                          required:
-                            - entityType
-                            - entityId
-                          additionalProperties: false
+                          anyOf:
+                            - type: object
+                              properties:
+                                entityType:
+                                  type: string
+                                entityId:
+                                  type:
+                                    - string
+                                    - "null"
+                              required:
+                                - entityType
+                                - entityId
+                              additionalProperties: false
+                            - type: "null"
                         description:
                           type: string
                         changes:
-                          type:
-                            - array
-                            - "null"
-                          items:
-                            type: object
-                            properties:
-                              field:
-                                type: string
-                              before: {}
-                              after: {}
-                            required:
-                              - field
-                            additionalProperties: false
+                          anyOf:
+                            - type: array
+                              items:
+                                type: object
+                                properties:
+                                  field:
+                                    type: string
+                                  before: {}
+                                  after: {}
+                                required:
+                                  - field
+                                  - before
+                                  - after
+                                additionalProperties: false
+                            - type: "null"
                         severity:
                           type: string
                       required:
@@ -3544,12 +3551,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -3614,6 +3624,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                 required:
                   - data
@@ -3708,10 +3720,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -3761,10 +3769,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -3894,8 +3898,11 @@ paths:
                   maxBytes:
                     type: integer
                     exclusiveMinimum: 0
+                    maximum: 9007199254740991
                   headers:
                     type: object
+                    propertyNames:
+                      type: string
                     additionalProperties:
                       type: string
                 required:
@@ -3958,10 +3965,10 @@ paths:
                   minLength: 1
                   maxLength: 500
                 caption:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 500
+                  anyOf:
+                    - type: string
+                      maxLength: 500
+                    - type: "null"
               required:
                 - pathname
                 - originalFilename
@@ -4098,32 +4105,32 @@ paths:
                   organisationName:
                     type: string
                   organisationLogoUrl:
-                    type:
-                      - string
-                      - "null"
-                    format: uri
+                    anyOf:
+                      - type: string
+                        format: uri
+                      - type: "null"
                   foundContact:
-                    type:
-                      - object
-                      - "null"
-                    properties:
-                      email:
-                        type:
-                          - string
-                          - "null"
-                      phone:
-                        type:
-                          - string
-                          - "null"
-                      message:
-                        type:
-                          - string
-                          - "null"
-                    required:
-                      - email
-                      - phone
-                      - message
-                    additionalProperties: false
+                    anyOf:
+                      - type: object
+                        properties:
+                          email:
+                            type:
+                              - string
+                              - "null"
+                          phone:
+                            type:
+                              - string
+                              - "null"
+                          message:
+                            type:
+                              - string
+                              - "null"
+                        required:
+                          - email
+                          - phone
+                          - message
+                        additionalProperties: false
+                      - type: "null"
                 required:
                   - organisationName
                   - organisationLogoUrl
@@ -4144,12 +4151,16 @@ paths:
                 properties:
                   statusCode:
                     type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
                   error:
                     type: string
                   message:
                     type: string
                   details:
                     type: object
+                    propertyNames:
+                      type: string
                     additionalProperties: {}
                   issues:
                     type: array
@@ -4186,17 +4197,18 @@ paths:
         - AssetConditions
       parameters:
         - schema:
+            default: 200
             type: integer
             minimum: 1
             maximum: 500
-            default: 200
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -4214,6 +4226,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -4221,12 +4235,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -4281,29 +4298,30 @@ paths:
                   maxLength: 200
                 slug:
                   type: string
-                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                   maxLength: 200
+                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                 icon:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 50
                   default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 50
+                    - type: "null"
                 color:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^#[0-9a-fA-F]{6}$
                   default: null
+                  anyOf:
+                    - type: string
+                      pattern: ^#[0-9a-fA-F]{6}$
+                    - type: "null"
                 isActive:
-                  type: boolean
                   default: true
+                  type: boolean
                 sortOrder:
-                  type: integer
                   default: 0
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
               required:
                 - name
-              additionalProperties: false
       security:
         - bearerAuth: []
       responses:
@@ -4313,6 +4331,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -4360,6 +4380,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -4409,27 +4431,24 @@ paths:
                   maxLength: 200
                 slug:
                   type: string
-                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                   maxLength: 200
+                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                 icon:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 50
-                  default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 50
+                    - type: "null"
                 color:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^#[0-9a-fA-F]{6}$
-                  default: null
+                  anyOf:
+                    - type: string
+                      pattern: ^#[0-9a-fA-F]{6}$
+                    - type: "null"
                 isActive:
                   type: boolean
-                  default: true
                 sortOrder:
                   type: integer
-                  default: 0
-              additionalProperties: false
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
       parameters:
         - schema:
             type: string
@@ -4446,6 +4465,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -4494,10 +4515,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -4537,17 +4554,18 @@ paths:
       description: "Returns a paginated list of categories, sorted by sortOrder then name. Soft-deleted categories are excluded. Optional filters: parentId, isActive."
       parameters:
         - schema:
+            default: 50
             type: integer
             minimum: 1
             maximum: 200
-            default: 50
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -4560,10 +4578,10 @@ paths:
         - schema:
             type: string
             enum:
+              - "0"
+              - "1"
               - "true"
               - "false"
-              - "1"
-              - "0"
           in: query
           name: isActive
           required: false
@@ -4581,6 +4599,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -4588,12 +4608,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -4649,60 +4672,56 @@ paths:
                   maxLength: 200
                 slug:
                   type: string
-                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                   maxLength: 200
+                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                 parentId:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^[a-f\d]{24}$
-                  default: null
-                description:
                   default: null
                   anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 1000
+                    - type: string
+                      pattern: ^[a-f\d]{24}$
                     - type: "null"
+                description:
+                  type:
+                    - string
+                    - "null"
                 icon:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 50
                   default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 50
+                    - type: "null"
                 color:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^#[0-9a-fA-F]{6}$
                   default: null
+                  anyOf:
+                    - type: string
+                      pattern: ^#[0-9a-fA-F]{6}$
+                    - type: "null"
                 approverIds:
+                  default: []
                   type: array
                   items:
                     type: string
                     pattern: ^[a-f\d]{24}$
-                  default: []
                 requiresApprovalByDefault:
-                  type: boolean
                   default: true
+                  type: boolean
                 maxLoanDays:
-                  type:
-                    - integer
-                    - "null"
-                  maximum: 3650
                   default: null
-                  exclusiveMinimum: 0
+                  anyOf:
+                    - type: integer
+                      exclusiveMinimum: 0
+                      maximum: 3650
+                    - type: "null"
                 isActive:
-                  type: boolean
                   default: true
+                  type: boolean
                 sortOrder:
-                  type: integer
                   default: 0
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
               required:
                 - name
-              additionalProperties: false
               description: Telo pre vytvorenie kategórie; slug je voliteľný (server odvodí z name).
         description: Telo pre vytvorenie kategórie; slug je voliteľný (server odvodí z name).
       security:
@@ -4714,6 +4733,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -4762,6 +4783,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -4812,60 +4835,48 @@ paths:
                   maxLength: 200
                 slug:
                   type: string
-                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                   maxLength: 200
+                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                 parentId:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^[a-f\d]{24}$
-                  description: MongoDB ObjectId (24 hex znakov)
-                  default: null
-                description:
-                  default: null
                   anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 1000
+                    - type: string
+                      pattern: ^[a-f\d]{24}$
+                      description: MongoDB ObjectId (24 hex znakov)
                     - type: "null"
+                description:
+                  type:
+                    - string
+                    - "null"
                 icon:
-                  type:
-                    - string
-                    - "null"
-                  maxLength: 50
-                  default: null
+                  anyOf:
+                    - type: string
+                      maxLength: 50
+                    - type: "null"
                 color:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^#[0-9a-fA-F]{6}$
-                  default: null
+                  anyOf:
+                    - type: string
+                      pattern: ^#[0-9a-fA-F]{6}$
+                    - type: "null"
                 approverIds:
                   type: array
                   items:
                     type: string
                     pattern: ^[a-f\d]{24}$
                     description: MongoDB ObjectId (24 hex znakov)
-                  default: []
                 requiresApprovalByDefault:
                   type: boolean
-                  default: true
                 maxLoanDays:
-                  type:
-                    - integer
-                    - "null"
-                  maximum: 3650
-                  default: null
-                  exclusiveMinimum: 0
+                  anyOf:
+                    - type: integer
+                      exclusiveMinimum: 0
+                      maximum: 3650
+                    - type: "null"
                 isActive:
                   type: boolean
-                  default: true
                 sortOrder:
                   type: integer
-                  default: 0
-              additionalProperties: false
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
               description: Čiastočná aktualizácia kategórie; všetky polia voliteľné.
         description: Čiastočná aktualizácia kategórie; všetky polia voliteľné.
       parameters:
@@ -4884,6 +4895,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -4933,10 +4946,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -4976,17 +4985,18 @@ paths:
       description: "Returns a paginated list of locations, sorted by name. Soft-deleted locations are excluded. Optional filters: parentId, type, isActive."
       parameters:
         - schema:
+            default: 50
             type: integer
             minimum: 1
             maximum: 200
-            default: 50
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -5013,10 +5023,10 @@ paths:
         - schema:
             type: string
             enum:
+              - "0"
+              - "1"
               - "true"
               - "false"
-              - "1"
-              - "0"
           in: query
           name: isActive
           required: false
@@ -5034,6 +5044,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -5041,12 +5053,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -5102,8 +5117,8 @@ paths:
                   maxLength: 200
                 slug:
                   type: string
-                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                   maxLength: 200
+                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                 type:
                   type: string
                   enum:
@@ -5116,72 +5131,64 @@ paths:
                     - EXTERNAL
                     - IN_TRANSIT
                 address:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    street:
-                      type: string
-                      maxLength: 200
-                    city:
-                      type: string
-                      maxLength: 100
-                    postalCode:
-                      type: string
-                      maxLength: 20
-                    country:
-                      type: string
-                      minLength: 2
-                      maxLength: 2
-                      default: SK
-                  additionalProperties: false
-                  default: null
-                coordinates:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    lat:
-                      type: number
-                      minimum: -90
-                      maximum: 90
-                    lng:
-                      type: number
-                      minimum: -180
-                      maximum: 180
-                  required:
-                    - lat
-                    - lng
-                  additionalProperties: false
-                  default: null
-                parentId:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^[a-f\d]{24}$
-                  default: null
-                description:
                   default: null
                   anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 2000
+                    - type: object
+                      properties:
+                        street:
+                          type: string
+                          maxLength: 200
+                        city:
+                          type: string
+                          maxLength: 100
+                        postalCode:
+                          type: string
+                          maxLength: 20
+                        country:
+                          default: SK
+                          type: string
+                          minLength: 2
+                          maxLength: 2
                     - type: "null"
-                managerId:
+                coordinates:
+                  default: null
+                  anyOf:
+                    - type: object
+                      properties:
+                        lat:
+                          type: number
+                          minimum: -90
+                          maximum: 90
+                        lng:
+                          type: number
+                          minimum: -180
+                          maximum: 180
+                      required:
+                        - lat
+                        - lng
+                    - type: "null"
+                parentId:
+                  default: null
+                  anyOf:
+                    - type: string
+                      pattern: ^[a-f\d]{24}$
+                    - type: "null"
+                description:
                   type:
                     - string
                     - "null"
-                  pattern: ^[a-f\d]{24}$
+                managerId:
                   default: null
+                  anyOf:
+                    - type: string
+                      pattern: ^[a-f\d]{24}$
+                    - type: "null"
                 isActive:
-                  type: boolean
                   default: true
+                  type: boolean
               required:
                 - name
                 - type
-              additionalProperties: false
               description: Telo pre vytvorenie lokality; slug je voliteľný (server odvodí z name).
         description: Telo pre vytvorenie lokality; slug je voliteľný (server odvodí z name).
       security:
@@ -5193,6 +5200,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -5241,6 +5250,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -5291,8 +5302,8 @@ paths:
                   maxLength: 200
                 slug:
                   type: string
-                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                   maxLength: 200
+                  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
                 type:
                   type: string
                   enum:
@@ -5305,71 +5316,58 @@ paths:
                     - EXTERNAL
                     - IN_TRANSIT
                 address:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    street:
-                      type: string
-                      maxLength: 200
-                    city:
-                      type: string
-                      maxLength: 100
-                    postalCode:
-                      type: string
-                      maxLength: 20
-                    country:
-                      type: string
-                      minLength: 2
-                      maxLength: 2
-                      default: SK
-                  additionalProperties: false
-                  default: null
-                coordinates:
-                  type:
-                    - object
-                    - "null"
-                  properties:
-                    lat:
-                      type: number
-                      minimum: -90
-                      maximum: 90
-                    lng:
-                      type: number
-                      minimum: -180
-                      maximum: 180
-                  required:
-                    - lat
-                    - lng
-                  additionalProperties: false
-                  default: null
-                parentId:
-                  type:
-                    - string
-                    - "null"
-                  pattern: ^[a-f\d]{24}$
-                  description: MongoDB ObjectId (24 hex znakov)
-                  default: null
-                description:
-                  default: null
                   anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 2000
+                    - type: object
+                      properties:
+                        street:
+                          type: string
+                          maxLength: 200
+                        city:
+                          type: string
+                          maxLength: 100
+                        postalCode:
+                          type: string
+                          maxLength: 20
+                        country:
+                          default: SK
+                          type: string
+                          minLength: 2
+                          maxLength: 2
                     - type: "null"
-                managerId:
+                coordinates:
+                  anyOf:
+                    - type: object
+                      properties:
+                        lat:
+                          type: number
+                          minimum: -90
+                          maximum: 90
+                        lng:
+                          type: number
+                          minimum: -180
+                          maximum: 180
+                      required:
+                        - lat
+                        - lng
+                    - type: "null"
+                parentId:
+                  anyOf:
+                    - type: string
+                      pattern: ^[a-f\d]{24}$
+                      description: MongoDB ObjectId (24 hex znakov)
+                    - type: "null"
+                description:
                   type:
                     - string
                     - "null"
-                  pattern: ^[a-f\d]{24}$
-                  description: MongoDB ObjectId (24 hex znakov)
-                  default: null
+                managerId:
+                  anyOf:
+                    - type: string
+                      pattern: ^[a-f\d]{24}$
+                      description: MongoDB ObjectId (24 hex znakov)
+                    - type: "null"
                 isActive:
                   type: boolean
-                  default: true
-              additionalProperties: false
               description: Čiastočná aktualizácia lokality; všetky polia voliteľné.
         description: Čiastočná aktualizácia lokality; všetky polia voliteľné.
       parameters:
@@ -5388,6 +5386,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -5437,10 +5437,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -5480,17 +5476,18 @@ paths:
       description: Vráti stránkovaný zoznam žiadostí. EMPLOYEE vidí len vlastné. ASSET_MANAGER a ADMIN vidia všetky v rámci tenanta.
       parameters:
         - schema:
+            default: 20
             type: integer
             minimum: 1
             maximum: 100
-            default: 20
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -5533,6 +5530,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -5540,12 +5539,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -5596,20 +5598,20 @@ paths:
               type: object
               properties:
                 purpose:
-                  allOf:
-                    - type: string
-                    - type: string
-                      minLength: 3
-                      maxLength: 500
+                  type: string
                 plannedFrom:
                   type: string
                   format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
                 plannedTo:
-                  type:
-                    - string
-                    - "null"
-                  format: date-time
+                  anyOf:
+                    - type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                    - type: "null"
                 items:
+                  minItems: 1
+                  maxItems: 50
                   type: array
                   items:
                     type: object
@@ -5620,20 +5622,14 @@ paths:
                       quantityRequested:
                         type: integer
                         minimum: 1
+                        maximum: 9007199254740991
                       note:
-                        anyOf:
-                          - allOf:
-                              - type: string
-                              - type: string
-                                minLength: 0
-                                maxLength: 1000
-                          - type: "null"
+                        type:
+                          - string
+                          - "null"
                     required:
                       - categoryId
                       - quantityRequested
-                    additionalProperties: false
-                  minItems: 1
-                  maxItems: 50
                 idempotencyKey:
                   type: string
                   maxLength: 100
@@ -5644,7 +5640,6 @@ paths:
                 - purpose
                 - plannedFrom
                 - items
-              additionalProperties: false
       security:
         - bearerAuth: []
       responses:
@@ -5654,6 +5649,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -5701,6 +5698,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -5750,10 +5749,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -5807,6 +5802,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -5853,6 +5850,7 @@ paths:
               type: object
               properties:
                 items:
+                  minItems: 1
                   type: array
                   items:
                     anyOf:
@@ -5861,26 +5859,27 @@ paths:
                           requestItemIndex:
                             type: integer
                             minimum: 0
+                            maximum: 9007199254740991
                           type:
                             type: string
                             enum:
                               - SERIALIZED
                           assetIds:
+                            minItems: 1
                             type: array
                             items:
                               type: string
                               pattern: ^[a-f\d]{24}$
-                            minItems: 1
                         required:
                           - requestItemIndex
                           - type
                           - assetIds
-                        additionalProperties: false
                       - type: object
                         properties:
                           requestItemIndex:
                             type: integer
                             minimum: 0
+                            maximum: 9007199254740991
                           type:
                             type: string
                             enum:
@@ -5891,12 +5890,12 @@ paths:
                           quantity:
                             type: integer
                             minimum: 1
+                            maximum: 9007199254740991
                         required:
                           - requestItemIndex
                           - type
                           - bulkItemId
                           - quantity
-                        additionalProperties: false
                       - type: object
                         properties:
                           type:
@@ -5907,16 +5906,15 @@ paths:
                             type: string
                             pattern: ^[a-f\d]{24}$
                           assetIds:
+                            minItems: 1
                             type: array
                             items:
                               type: string
                               pattern: ^[a-f\d]{24}$
-                            minItems: 1
                         required:
                           - type
                           - categoryId
                           - assetIds
-                        additionalProperties: false
                       - type: object
                         properties:
                           type:
@@ -5932,34 +5930,28 @@ paths:
                           quantity:
                             type: integer
                             minimum: 1
+                            maximum: 9007199254740991
                         required:
                           - type
                           - categoryId
                           - bulkItemId
                           - quantity
-                        additionalProperties: false
-                  minItems: 1
                 dueAt:
+                  default: null
+                  anyOf:
+                    - type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                    - type: "null"
+                closeRemainder:
+                  default: false
+                  type: boolean
+                notes:
                   type:
                     - string
                     - "null"
-                  format: date-time
-                  default: null
-                closeRemainder:
-                  type: boolean
-                  default: false
-                notes:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 2000
-                    - type: "null"
               required:
                 - items
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -5976,6 +5968,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -6022,14 +6016,9 @@ paths:
               type: object
               properties:
                 reason:
-                  allOf:
-                    - type: string
-                    - type: string
-                      minLength: 5
-                      maxLength: 1000
+                  type: string
               required:
                 - reason
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -6042,10 +6031,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -6085,17 +6070,18 @@ paths:
       description: "Returns a paginated list of loans for the currently authenticated user. Includes `isOverdue: boolean` computed field on each loan. Available to any authenticated user."
       parameters:
         - schema:
+            default: 20
             type: integer
             minimum: 1
             maximum: 500
-            default: 20
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -6124,6 +6110,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -6131,12 +6119,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -6182,17 +6173,18 @@ paths:
       description: "Returns a paginated list of loans. EMPLOYEE sees only their own loans. ASSET_MANAGER and ADMIN see all loans in the tenant, optionally filtered by `status`, `borrowerId`, or `assetId`. Each loan includes `isOverdue: boolean` computed field."
       parameters:
         - schema:
+            default: 20
             type: integer
             minimum: 1
             maximum: 500
-            default: 20
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -6233,6 +6225,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -6240,12 +6234,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -6300,6 +6297,8 @@ paths:
                   pattern: ^[a-f\d]{24}$
                   description: MongoDB ObjectId (24 hex znakov)
                 items:
+                  minItems: 1
+                  maxItems: 50
                   type: array
                   items:
                     type: object
@@ -6310,36 +6309,24 @@ paths:
                         description: MongoDB ObjectId (24 hex znakov)
                     required:
                       - assetId
-                    additionalProperties: false
-                  minItems: 1
-                  maxItems: 50
                 purpose:
-                  allOf:
-                    - type: string
-                    - type: string
-                      minLength: 3
-                      maxLength: 500
+                  type: string
                 dueAt:
+                  default: null
+                  anyOf:
+                    - type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                      description: ISO 8601 timestamp v UTC
+                    - type: "null"
+                notes:
                   type:
                     - string
                     - "null"
-                  format: date-time
-                  description: ISO 8601 timestamp v UTC
-                  default: null
-                notes:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 2000
-                    - type: "null"
               required:
                 - borrowerId
                 - items
                 - purpose
-              additionalProperties: false
       security:
         - bearerAuth: []
       responses:
@@ -6349,6 +6336,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -6397,6 +6386,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -6465,41 +6456,29 @@ paths:
                           - POOR
                           - UNUSABLE
                       note:
-                        default: null
-                        anyOf:
-                          - allOf:
-                              - type: string
-                              - type: string
-                                minLength: 0
-                                maxLength: 1000
-                          - type: "null"
+                        type:
+                          - string
+                          - "null"
                       photoIds:
+                        default: []
                         type: array
                         items:
                           type: string
                           pattern: ^[a-f\d]{24}$
                           description: MongoDB ObjectId (24 hex znakov)
-                        default: []
                       requiresService:
-                        type: boolean
                         default: false
+                        type: boolean
                     required:
                       - assetId
                       - condition
-                    additionalProperties: false
                 notes:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 2000
-                    - type: "null"
+                  type:
+                    - string
+                    - "null"
               required:
                 - returnedTo
                 - items
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -6516,6 +6495,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -6567,7 +6548,6 @@ paths:
                   maxLength: 1000
               required:
                 - reason
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -6580,10 +6560,6 @@ paths:
       responses:
         "204":
           description: Default Response
-          content:
-            application/json:
-              schema:
-                type: "null"
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
           content:
@@ -6639,6 +6615,8 @@ paths:
                 type: array
                 items:
                   type: object
+                  propertyNames:
+                    type: string
                   additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -6689,6 +6667,7 @@ paths:
                   pattern: ^[a-f\d]{24}$
                   description: MongoDB ObjectId (24 hex znakov)
                 items:
+                  minItems: 1
                   type: array
                   items:
                     type: object
@@ -6711,43 +6690,30 @@ paths:
                           - POOR
                           - UNUSABLE
                       note:
-                        default: null
-                        anyOf:
-                          - allOf:
-                              - type: string
-                              - type: string
-                                minLength: 0
-                                maxLength: 1000
-                          - type: "null"
+                        type:
+                          - string
+                          - "null"
                       photoIds:
+                        default: []
                         type: array
                         items:
                           type: string
                           pattern: ^[a-f\d]{24}$
                           description: MongoDB ObjectId (24 hex znakov)
-                        default: []
                       requiresService:
-                        type: boolean
                         default: false
+                        type: boolean
                     required:
                       - loanId
                       - assetId
                       - condition
-                    additionalProperties: false
-                  minItems: 1
                 notes:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 2000
-                    - type: "null"
+                  type:
+                    - string
+                    - "null"
               required:
                 - returnedTo
                 - items
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -6764,6 +6730,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -6804,17 +6772,18 @@ paths:
       description: Stránkovaný zoznam protokolov tenanta, najnovšie prvé. ASSET_MANAGER/ADMIN vidí všetky protokoly organizácie, EMPLOYEE len tie, kde je odovzdávajúcou alebo preberajúcou stranou. Filtrovateľné podľa `type` a `status`.
       parameters:
         - schema:
+            default: 20
             type: integer
             minimum: 1
             maximum: 500
-            default: 20
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -6851,6 +6820,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -6858,12 +6829,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -6921,7 +6895,6 @@ paths:
                     - RETURN
               required:
                 - type
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -6938,6 +6911,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -6996,6 +6971,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                 required:
                   - data
@@ -7053,6 +7030,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -7153,7 +7132,6 @@ paths:
                     - CLICK_TO_SIGN
               required:
                 - method
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -7170,6 +7148,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -7224,15 +7204,19 @@ paths:
                       assets:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       categories:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       locations:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       activeLoans:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                     required:
                       - assets
                       - categories
@@ -7249,9 +7233,13 @@ paths:
                             type: array
                             items:
                               type: object
+                              propertyNames:
+                                type: string
                               additionalProperties: {}
                           pagination:
                             type: object
+                            propertyNames:
+                              type: string
                             additionalProperties: {}
                         required:
                           - data
@@ -7264,9 +7252,13 @@ paths:
                             type: array
                             items:
                               type: object
+                              propertyNames:
+                                type: string
                               additionalProperties: {}
                           pagination:
                             type: object
+                            propertyNames:
+                              type: string
                             additionalProperties: {}
                         required:
                           - data
@@ -7279,9 +7271,13 @@ paths:
                             type: array
                             items:
                               type: object
+                              propertyNames:
+                                type: string
                               additionalProperties: {}
                           pagination:
                             type: object
+                            propertyNames:
+                              type: string
                             additionalProperties: {}
                         required:
                           - data
@@ -7302,9 +7298,13 @@ paths:
                             type: array
                             items:
                               type: object
+                              propertyNames:
+                                type: string
                               additionalProperties: {}
                           pagination:
                             type: object
+                            propertyNames:
+                              type: string
                             additionalProperties: {}
                         required:
                           - data
@@ -7323,9 +7323,13 @@ paths:
                             type: array
                             items:
                               type: object
+                              propertyNames:
+                                type: string
                               additionalProperties: {}
                           pagination:
                             type: object
+                            propertyNames:
+                              type: string
                             additionalProperties: {}
                         required:
                           - data
@@ -7372,11 +7376,11 @@ paths:
           name: assetIds
           required: true
         - schema:
+            default: avery-l7160
             type: string
             enum:
               - avery-l7160
               - avery-l7163
-            default: avery-l7160
           in: query
           name: preset
           required: false
@@ -7490,15 +7494,14 @@ paths:
               type: object
               properties:
                 assetIds:
+                  minItems: 1
+                  maxItems: 200
                   type: array
                   items:
                     type: string
                     pattern: ^[a-f\d]{24}$
-                  minItems: 1
-                  maxItems: 200
               required:
                 - assetIds
-              additionalProperties: false
       security:
         - bearerAuth: []
       responses:
@@ -8010,17 +8013,21 @@ paths:
                         name:
                           type: string
                         quantityOnHand:
-                          type:
-                            - integer
-                            - "null"
+                          anyOf:
+                            - type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            - type: "null"
                         categoryId:
                           type: string
                         locationId:
                           type: string
                         lastReceiptQuantity:
-                          type:
-                            - integer
-                            - "null"
+                          anyOf:
+                            - type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            - type: "null"
                       required:
                         - _id
                         - inventoryNumber
@@ -8033,6 +8040,7 @@ paths:
                   total:
                     type: integer
                     minimum: 0
+                    maximum: 9007199254740991
                 required:
                   - data
                   - total
@@ -8064,17 +8072,18 @@ paths:
       description: Vracia paginovaný zoznam pohybov pre BULK položku, zoradených od najnovšieho. Len pre položky s trackingMode === BULK.
       parameters:
         - schema:
+            default: 50
             type: integer
             minimum: 1
             maximum: 100
-            default: 50
           in: query
           name: limit
           required: false
         - schema:
+            default: 0
             type: integer
             minimum: 0
-            default: 0
+            maximum: 9007199254740991
           in: query
           name: skip
           required: false
@@ -8108,6 +8117,8 @@ paths:
                     type: array
                     items:
                       type: object
+                      propertyNames:
+                        type: string
                       additionalProperties: {}
                   pagination:
                     type: object
@@ -8115,12 +8126,15 @@ paths:
                       total:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       limit:
                         type: integer
                         exclusiveMinimum: 0
+                        maximum: 9007199254740991
                       skip:
                         type: integer
                         minimum: 0
+                        maximum: 9007199254740991
                       hasMore:
                         type: boolean
                     required:
@@ -8180,31 +8194,21 @@ paths:
                 quantity:
                   type: integer
                   exclusiveMinimum: 0
+                  maximum: 9007199254740991
                 locationId:
                   type: string
                   pattern: ^[a-f\d]{24}$
                 reason:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 1000
-                    - type: "null"
+                  type:
+                    - string
+                    - "null"
                 note:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 1000
-                    - type: "null"
+                  type:
+                    - string
+                    - "null"
               required:
                 - quantity
                 - locationId
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -8221,6 +8225,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -8268,29 +8274,21 @@ paths:
               properties:
                 quantity:
                   type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
                 locationId:
                   type: string
                   pattern: ^[a-f\d]{24}$
                 reason:
-                  allOf:
-                    - type: string
-                    - type: string
-                      minLength: 3
-                      maxLength: 1000
+                  type: string
                 note:
-                  default: null
-                  anyOf:
-                    - allOf:
-                        - type: string
-                        - type: string
-                          minLength: 0
-                          maxLength: 1000
-                    - type: "null"
+                  type:
+                    - string
+                    - "null"
               required:
                 - quantity
                 - locationId
                 - reason
-              additionalProperties: false
       parameters:
         - schema:
             type: string
@@ -8307,6 +8305,8 @@ paths:
             application/json:
               schema:
                 type: object
+                propertyNames:
+                  type: string
                 additionalProperties: {}
         "400":
           description: Vstup nesplnil schému (`params`, `querystring` alebo `body`). Telo obsahuje `issues` s konkrétnymi poľami.
@@ -8366,10 +8366,14 @@ paths:
                     type: string
                   ledgerBalance:
                     type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
                   cacheWas:
-                    type:
-                      - integer
-                      - "null"
+                    anyOf:
+                      - type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      - type: "null"
                   wasConsistent:
                     type: boolean
                 required:

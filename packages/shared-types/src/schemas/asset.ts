@@ -15,6 +15,7 @@ import {
   TagSchema,
   TimestampSchema,
 } from './common.js';
+import { toPatchSchema } from './patch-schema.js';
 
 /**
  * Asset = jednotlivá fyzická položka majetku v evidencii.
@@ -124,20 +125,22 @@ export type CreateAssetInput = z.infer<typeof CreateAssetSchema>;
 /**
  * Update assetu — všetko voliteľné okrem identity.
  */
-export const UpdateAssetSchema = AssetSchema.omit({
-  _id: true,
-  organisationId: true,
-  inventoryNumber: true,
-  publicToken: true,
-  trackingMode: true, // Nemenný po vytvorení (ADR-0020)
-  quantityOnHand: true, // Mení sa len cez StockMovement pohyby
-  createdAt: true,
-  updatedAt: true,
-  createdBy: true,
-  updatedBy: true,
-  deletedAt: true,
-  deletedBy: true,
-}).partial();
+export const UpdateAssetSchema = toPatchSchema(
+  AssetSchema.omit({
+    _id: true,
+    organisationId: true,
+    inventoryNumber: true,
+    publicToken: true,
+    trackingMode: true, // Nemenný po vytvorení (ADR-0020)
+    quantityOnHand: true, // Mení sa len cez StockMovement pohyby
+    createdAt: true,
+    updatedAt: true,
+    createdBy: true,
+    updatedBy: true,
+    deletedAt: true,
+    deletedBy: true,
+  }),
+);
 
 export type UpdateAssetInput = z.infer<typeof UpdateAssetSchema>;
 
