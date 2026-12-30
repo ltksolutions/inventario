@@ -53,7 +53,7 @@ import type { WithId } from 'mongodb';
  * whenever two fixture inserts land in the same millisecond — trivially
  * easy in tight loops (e.g. tests that seed multiple assets for one
  * loan request). A simple counter is collision-free for the lifetime
- * of the vitest process (singleFork = one process for all test files).
+ * of the test file process; every file cleans the database first.
  */
 let testAssetCounter = 0;
 

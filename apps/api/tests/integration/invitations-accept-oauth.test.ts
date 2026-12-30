@@ -33,19 +33,25 @@ import type { FastifyInstance } from 'fastify';
 // Mock arctic so no real OAuth provider is hit
 // ---------------------------------------------------------------------------
 
+// Constructors must be regular functions: Vitest 4 calls mocks with `new`,
+// which arrow functions do not support.
 vi.mock('arctic', () => ({
-  Google: vi.fn().mockImplementation(() => ({
-    createAuthorizationURL: vi.fn().mockReturnValue(new URL('https://accounts.google.com')),
-    validateAuthorizationCode: vi.fn().mockResolvedValue({
-      accessToken: () => 'mock-google-access-token',
-    }),
-  })),
-  MicrosoftEntraId: vi.fn().mockImplementation(() => ({
-    createAuthorizationURL: vi.fn().mockReturnValue(new URL('https://login.microsoftonline.com')),
-    validateAuthorizationCode: vi.fn().mockResolvedValue({
-      accessToken: () => 'mock-ms-access-token',
-    }),
-  })),
+  Google: vi.fn().mockImplementation(function () {
+    return {
+      createAuthorizationURL: vi.fn().mockReturnValue(new URL('https://accounts.google.com')),
+      validateAuthorizationCode: vi.fn().mockResolvedValue({
+        accessToken: () => 'mock-google-access-token',
+      }),
+    };
+  }),
+  MicrosoftEntraId: vi.fn().mockImplementation(function () {
+    return {
+      createAuthorizationURL: vi.fn().mockReturnValue(new URL('https://login.microsoftonline.com')),
+      validateAuthorizationCode: vi.fn().mockResolvedValue({
+        accessToken: () => 'mock-ms-access-token',
+      }),
+    };
+  }),
 }));
 
 // ---------------------------------------------------------------------------

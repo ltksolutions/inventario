@@ -13,6 +13,9 @@ Formát vychádza zo štandardu [Keep a Changelog](https://keepachangelog.com/en
 
 ### Security
 
+- **Vitest 2 → 4.1.12 a Vite 5 → 8.4.6 (2026-12-30)** — aktualizácia
+  testovacích nástrojov, v produkcii nebežia. Kód aplikácie sa nemení.
+  Session log: `docs/sessions/2026-12-30-vitest-4.md`.
 - **Nepriame závislosti (2026-12-29)** — spoločná bezpečnostná aktualizácia
   v rámci povolených rozsahov: `undici`, `follow-redirects`, `ip-address`,
   `glob`, `cross-spawn`, `brace-expansion`, `postcss`, `js-yaml`, `dompurify`,

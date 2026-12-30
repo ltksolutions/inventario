@@ -60,14 +60,12 @@ export default defineConfig({
     reporters: 'default',
 
     // We hit a real database, so parallel test files would race on collections.
-    // Use `pool: 'forks'` + `singleFork: true` to serialize file execution.
-    // (Tests within a single file still run sequentially by default.)
+    // One worker serializes file execution; every file runs in its own process.
+    // Do not set `isolate: false` to save time: files would share loaded
+    // modules, and `vi.mock` stops working when another file loaded the module
+    // first. (Tests within a single file run sequentially by default.)
     pool: 'forks',
-    poolOptions: {
-      forks: {
-        singleFork: true,
-      },
-    },
+    maxWorkers: 1,
 
     // Silence noisy Fastify dev logs during tests (we only want vitest output)
     silent: false, // toggle to true if logs get distracting
