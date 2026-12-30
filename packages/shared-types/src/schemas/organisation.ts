@@ -21,6 +21,7 @@ import {
   SoftDeleteSchema,
   StoredImageSchema,
 } from './common.js';
+import { toPatchSchema } from './patch-schema.js';
 
 /**
  * Organisation = tenant in the multi-tenant Inventario platform.
@@ -410,7 +411,7 @@ export const OrganisationSchema = BaseDocumentSchema.merge(SoftDeleteSchema).ext
     .max(40),
 
   /** Microsoft Entra ID directory id (the `tid` JWT claim). Null for LOCAL-only tenants. */
-  entraTenantId: z.string().uuid().nullable().default(null),
+  entraTenantId: z.guid().nullable().default(null),
 
   /** Optional custom domain (Pro/Enterprise plans). */
   customDomain: z
@@ -617,20 +618,22 @@ export type CreateOrganisationInput = z.infer<typeof CreateOrganisationSchema>;
  * NOT updatable — they are stable identifiers used by JWT claim
  * resolution and URL routing. Renaming a tenant means migrating data.
  */
-export const UpdateOrganisationSchema = OrganisationSchema.omit({
-  _id: true,
-  slug: true,
-  entraTenantId: true,
-  registeredBy: true, // immutable — who created the org
-  registrationMethod: true, // immutable — how it was created
-  dpaAcceptedAt: true, // immutable — audit trail
-  dpaAcceptedBy: true, // immutable — audit trail
-  createdAt: true,
-  updatedAt: true,
-  createdBy: true,
-  updatedBy: true,
-  deletedAt: true,
-  deletedBy: true,
-}).partial();
+export const UpdateOrganisationSchema = toPatchSchema(
+  OrganisationSchema.omit({
+    _id: true,
+    slug: true,
+    entraTenantId: true,
+    registeredBy: true, // immutable — who created the org
+    registrationMethod: true, // immutable — how it was created
+    dpaAcceptedAt: true, // immutable — audit trail
+    dpaAcceptedBy: true, // immutable — audit trail
+    createdAt: true,
+    updatedAt: true,
+    createdBy: true,
+    updatedBy: true,
+    deletedAt: true,
+    deletedBy: true,
+  }),
+);
 
 export type UpdateOrganisationInput = z.infer<typeof UpdateOrganisationSchema>;

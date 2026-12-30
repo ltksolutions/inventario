@@ -49,7 +49,7 @@ export const ErrorResponseSchema = z.object({
   error: z.string(),
   message: z.string(),
   /** Voliteľný kontext z `HttpError.details`. */
-  details: z.record(z.unknown()).optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
   /**
    * Prítomné, keď sa k error handleru dostane `ZodError` priamo.
    * Validácia vstupu cez Fastify vracia jednu chybu v `message` — overené
@@ -68,8 +68,7 @@ export const ERROR_RESPONSE_REF = `#/components/schemas/${ERROR_RESPONSE_COMPONE
 
 /**
  * `ErrorResponseSchema` ako OpenAPI 3.1 schéma. Ručne, nie generovane —
- * generátor by ťahal `zod-to-json-schema` ako priamu závislosť len pre
- * jeden statický objekt. Zhodu s runtime tvarom stráži integračný test
+ * generovanie za behu sa neoplatí pre jeden statický objekt. Zhodu s runtime tvarom stráži integračný test
  * nad skutočnou odpoveďou, nie porovnanie dvoch schém.
  */
 export const ERROR_RESPONSE_JSON_SCHEMA: Record<string, unknown> = {
@@ -112,7 +111,10 @@ export const ERROR_RESPONSE_JSON_SCHEMA: Record<string, unknown> = {
         required: ['path', 'message', 'code'],
         properties: {
           path: { type: 'string', examples: ['body.name'] },
-          message: { type: 'string', examples: ['String must contain at least 1 character(s)'] },
+          message: {
+            type: 'string',
+            examples: ['Too small: expected string to have >=1 characters'],
+          },
           code: { type: 'string', examples: ['too_small'] },
         },
       },

@@ -81,7 +81,7 @@ const RegisterEmailSchema = z.object({
   email: z.string().email().toLowerCase(),
   password: z.string().min(12).max(128),
   dpaAccepted: z.literal(true, {
-    errorMap: () => ({ message: 'You must accept the Data Processing Agreement to register.' }),
+    error: 'You must accept the Data Processing Agreement to register.',
   }),
 });
 

@@ -26,7 +26,7 @@ Tento dokument popisuje dátový model platformy **Inventario**. Všetky kolekci
 - **MongoDB ako document store** – využívame flexibilitu pre kategóriovo špecifické atribúty (`customFields` v `assets`).
 - **Prístup k DB:** natívny `mongodb` driver + Repository pattern, **bez Mongoose** – viď [ADR-0005](../decisions/0005-mongo-native-driver.md).
 - **Validácia na aplikačnej vrstve** – Zod schémy ako single source of truth, generujú TypeScript typy aj JSON Schema.
-- **JSON Schema validácia v Mongo** – pre všetky kolekcie nastavíme `$jsonSchema` validator na strane Mongo (vygenerovaný zo Zod cez `zod-to-json-schema`) ako defense in depth.
+- **JSON Schema validácia v Mongo** – pre všetky kolekcie nastavíme `$jsonSchema` validator na strane Mongo (vygenerovaný zo Zod cez `z.toJSONSchema`) ako defense in depth.
 - **Soft-delete namiesto hard-delete** – záznamy sa nemažú, len sa označia `deletedAt`. Audit log a história zostávajú.
 - **Append-only pre audit** – `audit_log` a `asset_history` sú write-once, nikdy sa neupravujú ani neodstraňujú.
 - **ObjectId pre \_id** – štandardný MongoDB ObjectId pre primárne kľúče, plus business identifikátory (`inventoryNumber`, `qrCode`).

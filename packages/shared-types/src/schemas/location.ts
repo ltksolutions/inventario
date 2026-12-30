@@ -12,6 +12,7 @@ import {
   OrganisationScopedSchema,
   SoftDeleteSchema,
 } from './common.js';
+import { toPatchSchema } from './patch-schema.js';
 
 /**
  * Lokalita = fyzické miesto, kde sa majetok nachádza.
@@ -93,15 +94,17 @@ export type CreateLocationInput = z.infer<typeof CreateLocationSchema>;
  * `updatedAt`, `updatedBy`, `deletedAt`, `deletedBy`) sú vylúčené —
  * spravuje ich server.
  */
-export const UpdateLocationSchema = LocationSchema.omit({
-  _id: true,
-  organisationId: true,
-  createdAt: true,
-  updatedAt: true,
-  createdBy: true,
-  updatedBy: true,
-  deletedAt: true,
-  deletedBy: true,
-}).partial();
+export const UpdateLocationSchema = toPatchSchema(
+  LocationSchema.omit({
+    _id: true,
+    organisationId: true,
+    createdAt: true,
+    updatedAt: true,
+    createdBy: true,
+    updatedBy: true,
+    deletedAt: true,
+    deletedBy: true,
+  }),
+);
 
 export type UpdateLocationInput = z.infer<typeof UpdateLocationSchema>;

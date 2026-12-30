@@ -13,6 +13,12 @@ Formát vychádza zo štandardu [Keep a Changelog](https://keepachangelog.com/en
 
 ### Security
 
+- **Zod 3 → 4.6.7 (2026-12-30)** — kontrola vstupných údajov v API
+  a zdieľaných schémach, spolu s `fastify-type-provider-zod` 6.1.0. Úprava
+  záznamu naďalej mení iba poslané polia, zabezpečuje to `toPatchSchema`.
+  Predvolené anglické texty chýb majú iné znenie. Dokumentácia ostáva na
+  staršej kópii Zodu, novšia Nextra sa nedá zostaviť.
+  Session log: `docs/sessions/2026-12-30-zod-4.md`.
 - **Vitest 2 → 4.1.12 a Vite 5 → 8.4.6 (2026-12-30)** — aktualizácia
   testovacích nástrojov, v produkcii nebežia. Kód aplikácie sa nemení.
   Session log: `docs/sessions/2026-12-30-vitest-4.md`.

@@ -214,7 +214,7 @@ const CreateOrganisationBodySchema = z
      * Microsoft Entra ID directory id (UUID). Null for LOCAL-only
      * tenants (e.g. small municipalities without an Azure AD).
      */
-    entraTenantId: z.string().uuid('entraTenantId musí byť platný UUID.').nullable().default(null),
+    entraTenantId: z.guid('entraTenantId musí byť platný UUID.').nullable().default(null),
     /** Optional custom domain for Pro/Enterprise. */
     customDomain: z
       .string()
@@ -367,7 +367,7 @@ const UpdateOwnOrganisationBodySchema = z
         )
         .toLowerCase(),
     ),
-    entraTenantId: z.string().uuid('entraTenantId musí byť platný UUID.').nullable(),
+    entraTenantId: z.guid('entraTenantId musí byť platný UUID.').nullable(),
     // ADR-0035 F5: vlastná doména organizácie pre prihlásenie (napr.
     // majetok.firma.sk). Rovnaký FQDN regex + lowercase ako v
     // `CreateOrganisationBodySchema`/`UpdateOrganisationBodySchema` (platform-

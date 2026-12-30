@@ -39,6 +39,7 @@ import {
   SoftDeleteSchema,
   TimestampSchema,
 } from './common.js';
+import { toPatchSchema } from './patch-schema.js';
 
 export const UserSchema = BaseDocumentSchema.merge(SoftDeleteSchema)
   // NOTE: OrganisationScopedSchema (organisationId) kept as migration compat.
@@ -75,7 +76,7 @@ export const UserSchema = BaseDocumentSchema.merge(SoftDeleteSchema)
     ) as z.ZodType<AccountType>,
 
     /** Microsoft Entra ID Object ID — povinné pre ENTRA_ID účty, null pre LOCAL. */
-    entraOid: z.string().uuid().nullable().default(null),
+    entraOid: z.guid().nullable().default(null),
 
     // -----------------------------------------------------------------
     // Multi-provider auth (ADR-0013)
@@ -253,7 +254,7 @@ export const UserSchema = BaseDocumentSchema.merge(SoftDeleteSchema)
         /** @deprecated Presunúť na Membership.notifications.push. */
         pushNotifications: z.boolean().optional(),
       })
-      .default({}),
+      .prefault({}),
   });
 
 export type User = z.infer<typeof UserSchema>;
@@ -290,29 +291,31 @@ export const CreateUserSchema = UserSchema.omit({
 
 export type CreateUserInput = z.infer<typeof CreateUserSchema>;
 
-export const UpdateUserSchema = UserSchema.omit({
-  _id: true,
-  email: true,
-  createdAt: true,
-  updatedAt: true,
-  createdBy: true,
-  updatedBy: true,
-  deletedAt: true,
-  deletedBy: true,
-  passwordHash: true,
-  accountType: true,
-  entraOid: true,
-  authProviders: true,
-  emailVerified: true,
-  emailVerificationToken: true,
-  emailVerificationExpiresAt: true,
-  passwordResetToken: true,
-  passwordResetExpiresAt: true,
-  mfaEnabled: true,
-  mfaSecret: true,
-  mfaRecoveryCodes: true,
-  mfaEnabledAt: true,
-}).partial();
+export const UpdateUserSchema = toPatchSchema(
+  UserSchema.omit({
+    _id: true,
+    email: true,
+    createdAt: true,
+    updatedAt: true,
+    createdBy: true,
+    updatedBy: true,
+    deletedAt: true,
+    deletedBy: true,
+    passwordHash: true,
+    accountType: true,
+    entraOid: true,
+    authProviders: true,
+    emailVerified: true,
+    emailVerificationToken: true,
+    emailVerificationExpiresAt: true,
+    passwordResetToken: true,
+    passwordResetExpiresAt: true,
+    mfaEnabled: true,
+    mfaSecret: true,
+    mfaRecoveryCodes: true,
+    mfaEnabledAt: true,
+  }),
+);
 
 export type UpdateUserInput = z.infer<typeof UpdateUserSchema>;
 

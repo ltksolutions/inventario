@@ -76,7 +76,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 
 const CreateInvitationSchema = z.object({
   email: z.string().email().toLowerCase().trim(),
-  role: z.nativeEnum(UserRole),
+  role: z.enum(UserRole),
   firstName: z.string().min(1).max(100).trim().optional(),
   lastName: z.string().min(1).max(100).trim().optional(),
 });

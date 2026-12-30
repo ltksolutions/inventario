@@ -12,7 +12,7 @@
  * Filozofia:
  * 1. Zod schéma = zdroj pravdy
  * 2. TypeScript typy sa **iba odvodzujú** cez `z.infer<typeof X>`
- * 3. JSON Schema sa **generuje** automaticky cez `zod-to-json-schema`
+ * 3. JSON Schema sa **generuje** automaticky cez `z.toJSONSchema`
  * 4. OpenAPI komponenty sa **generujú** v `apps/api` cez `zod-to-openapi`
  *
  * Príklad použitia:

@@ -4,6 +4,7 @@
 import { z } from 'zod';
 
 import { BaseDocumentSchema, OrganisationScopedSchema, SoftDeleteSchema } from './common.js';
+import { toPatchSchema } from './patch-schema.js';
 
 /**
  * AssetConditionEntry — per-tenant záznam v kolekcii `asset_conditions`.
@@ -55,15 +56,17 @@ export const CreateAssetConditionEntrySchema = AssetConditionEntrySchema.omit({
 
 export type CreateAssetConditionEntryInput = z.infer<typeof CreateAssetConditionEntrySchema>;
 
-export const UpdateAssetConditionEntrySchema = AssetConditionEntrySchema.omit({
-  _id: true,
-  organisationId: true,
-  createdAt: true,
-  updatedAt: true,
-  createdBy: true,
-  updatedBy: true,
-  deletedAt: true,
-  deletedBy: true,
-}).partial();
+export const UpdateAssetConditionEntrySchema = toPatchSchema(
+  AssetConditionEntrySchema.omit({
+    _id: true,
+    organisationId: true,
+    createdAt: true,
+    updatedAt: true,
+    createdBy: true,
+    updatedBy: true,
+    deletedAt: true,
+    deletedBy: true,
+  }),
+);
 
 export type UpdateAssetConditionEntryInput = z.infer<typeof UpdateAssetConditionEntrySchema>;

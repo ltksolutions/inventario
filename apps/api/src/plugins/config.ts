@@ -217,8 +217,8 @@ const envSchema = z.object({
   // These vars are no longer used by the auth plugin but may still be
   // present in developer .env.local files. Keeping them optional so
   // existing environments don't break at startup.
-  ENTRA_TENANT_ID: z.string().uuid().optional(),
-  ENTRA_API_CLIENT_ID: z.string().uuid().optional(),
+  ENTRA_TENANT_ID: z.guid().optional(),
+  ENTRA_API_CLIENT_ID: z.guid().optional(),
   ENTRA_ISSUER: z.string().url().optional(),
   ENTRA_JWKS_URI: z.string().url().optional(),
 

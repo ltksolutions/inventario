@@ -59,7 +59,7 @@ const RegisterSchema = z
     ico: z.string().max(20).optional(),
     provider: z.enum(['google', 'microsoft', 'apple', 'email']),
     dpaAccepted: z.literal(true, {
-      errorMap: () => ({ message: 'DPA acceptance is required.' }),
+      error: 'DPA acceptance is required.',
     }),
     // Email-only fields
     password: z.string().min(12).max(128).optional(),

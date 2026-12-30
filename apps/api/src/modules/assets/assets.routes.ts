@@ -111,7 +111,7 @@ const ApiCreateAssetBodySchema = z
   .superRefine((data, ctx) => {
     if (data.trackingMode === 'BULK' && !data.initialQuantity) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['initialQuantity'],
         message: 'Počiatočné množstvo je povinné pre množstevné (BULK) položky a musí byť aspoň 1.',
       });
