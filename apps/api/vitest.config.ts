@@ -60,12 +60,12 @@ export default defineConfig({
     reporters: 'default',
 
     // We hit a real database, so parallel test files would race on collections.
-    // One worker serializes file execution and `isolate: false` keeps all files
-    // in the same process, so dependencies are loaded only once.
-    // (Tests within a single file run sequentially by default.)
+    // One worker serializes file execution; every file runs in its own process.
+    // Do not set `isolate: false` to save time: files would share loaded
+    // modules, and `vi.mock` stops working when another file loaded the module
+    // first. (Tests within a single file run sequentially by default.)
     pool: 'forks',
     maxWorkers: 1,
-    isolate: false,
 
     // Silence noisy Fastify dev logs during tests (we only want vitest output)
     silent: false, // toggle to true if logs get distracting
