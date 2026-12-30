@@ -19,7 +19,8 @@ jobs:
   markdown:
     name: Markdown
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Kontrola všetkých odkazov trvá okolo 5 minút a rastie s dokumentáciou.
+    timeout-minutes: 10
     # continue-on-error odstránené 2026-08-31 — job je zelený a zase reálne
     # stráži. Predtým bol trvalo červený (71 mŕtvych odkazov) a nikto sa naň
     # nepozeral, čo je horšie než žiadna kontrola.
